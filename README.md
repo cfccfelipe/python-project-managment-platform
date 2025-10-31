@@ -59,7 +59,7 @@ projectpulse/
 
 ### 1. Clone the repo
 git clone git@git.epam.com:felipe_cortes/python-q4-2025-project-managment-platform.git
-cd projectpulse-api
+cd python-q4-2025-project-managment-platform
 
 ## 2. Makefile targets
 
