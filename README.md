@@ -17,7 +17,7 @@ It enables users to create, update, share, and audit project profiles with secur
 
 ## 🧱 Tech Stack
 
-- **Language**: Python 3.10
+- **Language**: Python 3.12
 - **Framework**: FastAPI
 - **Database**: PostgreSQL + SQLAlchemy ORM + Alembic
 - **Storage**: AWS S3
@@ -30,7 +30,7 @@ It enables users to create, update, share, and audit project profiles with secur
 ---
 
 ## 🧩 Hexagonal Architecture
-
+```plaintext
 projectpulse/
 ├─ apps/                      # Adapters (FastAPI, workers, frontend)
 │  ├─ api/                    # Routers, schemas, dependencies
@@ -53,7 +53,7 @@ projectpulse/
 ├─ pyproject.toml             # Poetry config
 ├─ Makefile                   # Automation targets
 └─ .env.example               # Env vars template
-
+```
 
 ## 📦 Installation and Usage
 
@@ -154,9 +154,7 @@ We welcome contributions to ProjectPulse! Please follow the workflow below to ke
    - Example: `feat(auth): add JWT login endpoint`
 
 4. **Run Local Checks Before Submitting**
-   - Run `make lint` (Ruff)
-   - Run `make typecheck` (Mypy)
-   - Run `make test` (Pytest + coverage)
+   - Run `make precommit` (Ruff + Mypy + Pytest + coverage)
    - Ensure all checks pass locally.
 
 5. **Open a Merge Request**

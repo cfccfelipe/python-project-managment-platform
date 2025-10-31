@@ -1,14 +1,14 @@
 stages:
   - lint
+  - typecheck
   - test
-  - build
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   POETRY_VIRTUALENVS_CREATE: "false"
 
 default:
-  image: python:3.10-slim
+  image: python:3.12-slim
   before_script:
     - pip install poetry
     - poetry install
@@ -17,6 +17,12 @@ lint:
   stage: lint
   script:
     - make lint
+  allow_failure: false
+
+typecheck:
+  stage: typecheck
+  script:
+    - make typecheck
   allow_failure: false
 
 test:
@@ -35,20 +41,3 @@ test:
     when: always
     reports:
       junit: report.xml
-
-build:
-  stage: build
-  image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
-  variables:
-    DOCKER_DRIVER: overlay2
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-  script:
-    - docker build -f deployments/docker/api.Dockerfile -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-  only:
-    - main
-    - develop
-    - merge_requests

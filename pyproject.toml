@@ -43,11 +43,32 @@ build-backend = "poetry.core.masonry.api"
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+exclude = [
+  ".git",
+  "__pycache__",
+  "migrations",
+  "venv",
+  ".venv",
+]
 
 [tool.ruff.lint]
-select = ["E", "F", "B", "C", "I", "RUF", "UP", "SIM", "D", "ANN", "N", "RET", "ARG"]
+select = [
+  "E",    # Pycodestyle (errores)
+  "F",    # Pyflakes
+  "B",    # flake8-bugbear
+  "C",    # flake8-comprehensions
+  "I",    # isort (import sorting)
+  "RUF",  # Reglas propias de Ruff
+  "UP",   # pyupgrade
+  "SIM",  # flake8-simplify
+  "D",    # pydocstyle (docstrings)
+  "ANN",  # type annotations
+  "N",    # pep8-naming
+  "RET",  # flake8-return
+  "ARG",  # flake8-unused-arguments
+]
 extend-select = ["A", "ERA", "TID", "YTT", "PTH"]
-ignore = ["D100", "D101", "D106"]
+ignore = ["D100", "D101", "D103","D106", "D203", "D213"]
 fixable = ["ALL"]
 
 [tool.ruff.format]
