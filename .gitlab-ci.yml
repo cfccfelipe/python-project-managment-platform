@@ -1,0 +1,37 @@
+stages:
+  - lint
+  - typecheck
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  POETRY_VIRTUALENVS_CREATE: "false"
+
+default:
+  image: python:3.12-slim
+  before_script:
+    - apt-get update && apt-get install -y make gcc
+    - pip install poetry
+    - poetry install
+
+lint:
+  stage: lint
+  script:
+    - make lint
+  allow_failure: false
+
+typecheck:
+  stage: typecheck
+  script:
+    - make typecheck
+  allow_failure: false
+
+test:
+  stage: test
+  script:
+    - make test
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+
