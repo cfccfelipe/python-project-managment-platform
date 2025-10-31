@@ -25,7 +25,7 @@ It enables users to create, update, share, and audit project profiles with secur
 - **Containerization**: Docker & Docker Compose
 - **Infra as Code**: Terraform (AWS ECS/ECR, RDS, S3, IAM)
 - **Validation**: Pydantic
-- **Environment**: Poetry for deps, Make for automation
+- **Environment**: Poetry for deps, Make for automation, Gitlab
 
 ---
 
