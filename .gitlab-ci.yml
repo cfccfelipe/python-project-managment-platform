@@ -10,6 +10,7 @@ variables:
 default:
   image: python:3.12-slim
   before_script:
+    - apt-get update && apt-get install -y make gcc
     - pip install poetry
     - poetry install
 
@@ -27,17 +28,10 @@ typecheck:
 
 test:
   stage: test
-  services:
-    - name: postgres:15-alpine
-      alias: db
-  variables:
-    POSTGRES_DB: projectpulse
-    POSTGRES_USER: postgres
-    POSTGRES_PASSWORD: postgres
-    DATABASE_URL: "postgresql+psycopg2://postgres:postgres@db:5432/projectpulse"
   script:
     - make test
   artifacts:
     when: always
     reports:
       junit: report.xml
+

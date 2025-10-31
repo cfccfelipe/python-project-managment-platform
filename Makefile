@@ -10,8 +10,10 @@
 setup: ## Install dependencies with Poetry
 	@poetry install
 
-hooks: ## Install pre-commit hooks
-	@poetry run pre-commit install
+precommit: ## Install pre-commit hooks
+	@poetry run ruff check .
+	@poetry run mypy apps core infra
+	@poetry run pytest --cov --cov-report=term-missing --disable-warnings --maxfail=1 -vvv
 
 # ---------------------------
 # 🚀 Development
@@ -41,17 +43,10 @@ fmt: ## Auto-format code with Ruff
 typecheck: ## Run Mypy type checks
 	@poetry run mypy apps core infra
 
-precommit: ## Run all pre-commit checks
-	@poetry run ruff check .
-	@poetry run mypy apps core infra
-	@poetry run pytest --cov --cov-report=term-missing --disable-warnings --maxfail=1 -vvv
 # ---------------------------
 # 🧪 Testing
 # ---------------------------
 test:
-	@poetry run pytest -q --disable-warnings --maxfail=1 --cov --vvv
-
-coverage:
 	@poetry run pytest --cov --cov-report=term-missing --disable-warnings --maxfail=1 -vvv
 
 # ---------------------------
