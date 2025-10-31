@@ -1,192 +1,93 @@
-# 🚀 Python Q4 2025 – ProjectPulse API
+# Python Q4 2025 Project Managment Platform
 
-**ProjectPulse** is a scalable, cloud-native backend API for collaborative project and document management.
-It enables users to create, update, share, and audit project profiles with secure access control, file attachments, and automated workflows.
 
----
 
-## 🌟 Key Features
+## Getting started
 
-- 🔐 **Secure JWT Authentication** with role-based access (Owner vs Participant)
-- 📁 **Project Management**: create, update, delete, and share projects
-- 📄 **Document Handling**: upload, download, update, and delete documents (PDF, DOCX)
-- 📤 **Cloud Storage**: AWS S3 integration with Lambda for image resizing and file size aggregation
-- ⚙️ **CI/CD Ready**: GitHub Actions / GitLab CI pipelines for testing, packaging, and deployment
+To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
----
+Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-## 🧱 Tech Stack
+## Add your files
 
-- **Language**: Python 3.12
-- **Framework**: FastAPI
-- **Database**: PostgreSQL + SQLAlchemy ORM + Alembic
-- **Storage**: AWS S3
-- **Event Processing**: AWS Lambda
-- **Containerization**: Docker & Docker Compose
-- **Infra as Code**: Terraform (AWS ECS/ECR, RDS, S3, IAM)
-- **Validation**: Pydantic
-- **Environment**: Poetry for deps, Make for automation
+- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
+- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
 
----
-
-## 🧩 Hexagonal Architecture
-```plaintext
-projectpulse/
-├─ apps/                      # Adapters (FastAPI, workers, frontend)
-│  ├─ api/                    # Routers, schemas, dependencies
-│  └─ frontend/               # Optional UI or Swagger
-├─ core/                      # Domain + application layer
-│  ├─ domain/                 # Entities, value objects
-│  ├─ use_cases/              # Application services
-│  └─ ports/                  # Interfaces for repos/services
-├─ infra/                     # Infrastructure adapters
-│  ├─ db/                     # SQLAlchemy models, repos, migrations
-│  ├─ storage/                # S3 adapter
-│  ├─ auth/                   # JWT, password hashing
-│  └─ config/                 # Settings (Pydantic)
-├─ deployments/
-│  ├─ docker/                 # Dockerfiles
-│  ├─ compose/                # docker-compose.yml
-│  └─ terraform/              # AWS infra modules
-├─ tests/                     # Unit/integration tests
-├─ scripts/                   # Utilities (db seed, smoke tests)
-├─ pyproject.toml             # Poetry config
-├─ Makefile                   # Automation targets
-└─ .env.example               # Env vars template
+```
+cd existing_repo
+git remote add origin https://git.epam.com/felipe_cortes/python-q4-2025-project-managment-platform.git
+git branch -M main
+git push -uf origin main
 ```
 
-## 📦 Installation and Usage
+## Integrate with your tools
 
-### 1. Clone the repo
-git clone git@git.epam.com:felipe_cortes/python-q4-2025-project-managment-platform.git
-cd projectpulse-api
+- [ ] [Set up project integrations](https://git.epam.com/felipe_cortes/python-q4-2025-project-managment-platform/-/settings/integrations)
 
-## 2. Makefile targets
+## Collaborate with your team
 
-setup       # Install deps
-dev         # Run API locally
-up          # Start stack with Docker Compose
-down        # Stop stack
-lint        # Run linters and type checks
-fmt         # Format code
-test        # Run tests
-migrate     # Run Alembic migrations
-seed        # Seed DB with sample data
+- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
+- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
+- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
+- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
+- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
 
----
+## Test and Deploy
 
-## 🔐 Access model
+Use the built-in continuous integration in GitLab.
 
-| Role           | Capabilities                                                                 |
-|----------------|-------------------------------------------------------------------------------|
-| **Owner**      | Full access: create, update, delete, share, manage documents                 |
-| **Participant**| Limited access: view and update project info and documents, no delete rights |
+- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
+- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
+- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
+- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
+- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
-JWT tokens are issued via `/login` and expire after **1 hour**.
-All endpoints require authorization.
+***
 
----
+# Editing this README
 
-## 📡 API endpoints (sample)
+When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
-### 👤 Auth
-- POST /auth — Register new user
-- POST /login — Authenticate and receive JWT
+## Suggestions for a good README
 
-### 📂 Projects
-- POST /projects — Create project
-- GET /projects — List accessible projects
-- GET /project/<id>/info — View project details
-- PUT /project/<id>/info — Update project details
-- DELETE /project/<id> — Delete project (owner only)
+Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
-### 📄 Documents
-- GET /project/<id>/documents — List project documents
-- POST /project/<id>/documents — Upload documents
-- GET /document/<id> — Download document
-- PUT /document/<id> — Update document
-- DELETE /document/<id> — Delete document
+## Name
+Choose a self-explaining name for your project.
 
----
+## Description
+Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## ☁️ AWS deployment (Terraform)
+## Badges
+On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
 
-- ECR: container registry
-- ECS Fargate: API + workers
-- RDS PostgreSQL: managed DB
-- S3: document storage
-- IAM: least-privilege roles
+## Visuals
+Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-cd deployments/terraform/envs/dev
-terraform init
-terraform plan
-terraform apply
+## Installation
+Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
----
+## Usage
+Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## 🛣️ Roadmap
+## Support
+Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
-- 🗄️ Assign tasks
-- 👥 Assign responsibilities by tasks
-- 📅 Task calendar
-- 🔔 Notifications
-- 📊 Metrics and dashboards
+## Roadmap
+If you have ideas for releases in the future, it is a good idea to list them in the README.
 
----
+## Contributing
+State if you are open to contributions and what your requirements are for accepting them.
 
-## 🤝 Contributing
+For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
 
-We welcome contributions to ProjectPulse! Please follow the workflow below to keep the repository consistent and auditable:
+You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
 
-1. **Create an Issue**
-   - Open a GitLab issue using the appropriate template (`User_Story`, `Bug_Report`, or `Task`).
+## Authors and acknowledgment
+Show your appreciation to those who have contributed to the project.
 
-2. **Create a Branch**
-   - Branch from `develop` (or `main` for hotfixes).
-   - Use the naming convention:
-     - `feature/US-XX-short-description`
-     - `bugfix/BUG-XX-short-description`
-     - `task/TASK-XX-short-description`
-     - `hotfix/HF-XX-short-description`
+## License
+For open source projects, say how it is licensed.
 
-3. **Commit with Conventional Commits**
-   - Format: `<type>(<scope>): <short description>`
-   - Example: `feat(auth): add JWT login endpoint`
-
-4. **Run Local Checks Before Submitting**
-   - Run `make precommit` (Ruff + Mypy + Pytest + coverage)
-   - Ensure all checks pass locally.
-
-5. **Open a Merge Request**
-   - Target `develop` (or `main` if hotfix).
-   - Link the MR to the issue (`Closes #<issue_id>`).
-   - Use the MR template for consistency.
-
-6. **Pipeline Must Pass**
-   - The GitLab CI/CD pipeline will re-run linting, type checks, and tests.
-   - Only green pipelines will be merged.
-
-7. **Merge Strategy**
-   - Features and tasks → `develop`
-   - Releases → `release/*` → merged into `main` and tagged with SemVer (`vX.Y.Z`)
-   - Hotfixes → `hotfix/*` → merged into `main` and back into `develop`
-
----
-
-## 👨‍💻 Authors
-
-- **Carlos Felipe Cortés** – Initial architecture & development
-- **Ivan Herrera** - Reviewer & Mentor
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License – see the LICENSE file for details.
-
----
-
-## 📌 Project status
-
-Active development for Q4 2025.
-Future iterations will expand collaboration features and analytics.
+## Project status
+If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
