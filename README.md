@@ -71,7 +71,7 @@ lint        # Run linters and type checks
 fmt         # Format code
 test        # Run tests
 migrate     # Run Alembic migrations
-seed        # Seed DB with sample data
+seed        # Seed DB
 
 ---
 
