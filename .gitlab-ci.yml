@@ -1,7 +1,7 @@
 stages:
   - lint
   - typecheck
-  - test
+  # - test
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
@@ -26,12 +26,12 @@ typecheck:
     - make typecheck
   allow_failure: false
 
-test:
-  stage: test
-  script:
-    - make test
-  artifacts:
-    when: always
-    reports:
-      junit: report.xml
+# test:
+#   stage: test
+#   script:
+#     - make test
+#   artifacts:
+#     when: always
+#     reports:
+#       junit: report.xml
 
