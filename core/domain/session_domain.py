@@ -63,7 +63,7 @@ class Session:
 
     def is_expired(self) -> bool:
         """Check if session has expired."""
-        return self.expires_at and datetime.now(UTC) > self.expires_at
+        return bool(self.expires_at and datetime.now(UTC) > self.expires_at)
 
     def extend_expiry(self, duration: timedelta) -> None:
         """Domain rule: extend session expiry."""

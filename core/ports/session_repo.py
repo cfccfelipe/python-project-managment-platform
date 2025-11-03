@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
-from core.domain.session import Session
+from core.domain.session_domain import Session
 
 
 class SessionRepository(ABC):

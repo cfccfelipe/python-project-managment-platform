@@ -118,13 +118,14 @@ class SqlAlchemyUnitOfWork(SqlAlchemyUnitOfWorkBase):
         Commits if no exception occurred, otherwise rolls back.
         Always closes the session.
         """
-        try:
-            if exc_type:
-                self._db_session.rollback()
-            else:
-                self._db_session.commit()
-        finally:
-            self._db_session.close()
+        if self._db_session is not None:
+            try:
+                if exc_type:
+                    self._db_session.rollback()
+                else:
+                    self._db_session.commit()
+            finally:
+                self._db_session.close()
 
     def commit(self) -> None:
         """Commit the current transaction."""
@@ -146,4 +147,5 @@ class SqlAlchemyUnitOfWork(SqlAlchemyUnitOfWorkBase):
         """
         if not self._db_session:
             raise RuntimeError("Session not initialized. Use within a context block.")
+
         return self._db_session

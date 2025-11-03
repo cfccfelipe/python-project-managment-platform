@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 
-from core.domain.user import User
+from core.domain.user_domain import User
 
 
 class UserRepository(ABC):
@@ -81,4 +81,9 @@ class UserRepository(ABC):
             None
 
         """
+        ...
+
+    @abstractmethod
+    def get_max_user_id(self) -> int | None:
+        """Retrieve the maximum user ID currently in use."""
         ...

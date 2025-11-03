@@ -1,6 +1,6 @@
 import pytest
 from datetime import UTC
-from core.domain.user import User
+from core.domain.user_domain import User
 
 
 def test_user_initialization_defaults():

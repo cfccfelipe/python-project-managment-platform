@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timedelta, UTC
-from core.domain.session import Session
+from core.domain.session_domain import Session
 
 
 def test_session_initialization_defaults():

@@ -2,11 +2,11 @@ import pytest
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from core.domain.session import Session
+from core.domain.session_domain import Session
 from infra.db.ports.session_repo import SqlAlchemySessionPort
 from infra.db.unit_of_work import SqlAlchemyUnitOfWork
 from infra.db.pg_database import session_factory
-from core.domain.user import User
+from core.domain.user_domain import User
 
 UTC = ZoneInfo("UTC")
 

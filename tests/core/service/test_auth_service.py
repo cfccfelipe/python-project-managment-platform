@@ -1,5 +1,5 @@
 from uuid import UUID
-from core.services.auth_service import AuthService
+from core.services.auth_services_core import AuthService
 from core.ports.password_hasher import PasswordHasher
 from core.ports.token_provider import TokenProvider
 from tests.core.ports.test_user_ports import InMemoryUserRepository

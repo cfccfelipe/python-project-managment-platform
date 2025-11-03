@@ -2,8 +2,8 @@
 
 from uuid import UUID
 
-from core.domain.session import Session
-from core.domain.user import User
+from core.domain.session_domain import Session
+from core.domain.user_domain import User
 from core.ports.password_hasher import PasswordHasher
 from core.ports.session_repo import SessionRepository
 from core.ports.token_provider import TokenProvider

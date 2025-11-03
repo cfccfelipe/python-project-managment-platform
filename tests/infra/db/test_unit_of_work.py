@@ -1,5 +1,5 @@
 from infra.db.unit_of_work import SqlAlchemyUnitOfWork
-from core.domain.user import User
+from core.domain.user_domain import User
 from uuid import uuid4
 from datetime import datetime
 from zoneinfo import ZoneInfo

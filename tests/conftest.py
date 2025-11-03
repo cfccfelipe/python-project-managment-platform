@@ -6,20 +6,20 @@ import pytest
 
 from sqlalchemy.orm import Session
 from infra.db.pg_database import session_factory
-from core.domain.user import User
+from core.domain.user_domain import User
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import pytest
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from core.domain.user import User
+from core.domain.user_domain import User
 from infra.db.ports.user_repo import SqlAlchemyUserPort
 from infra.db.unit_of_work import SqlAlchemyUnitOfWork
 from uuid import uuid4
 from infra.db.ports.session_repo import SqlAlchemySessionPort
-from core.domain.session import Session as SessionDomain
+from core.domain.session_domain import Session as SessionDomain
 UTC = ZoneInfo("UTC")
-from core.services.auth_service import AuthService
+from core.services.auth_services_core import AuthService
 from infra.auth.tokens import JwtTokenProvider
 from infra.auth.password import Sha256PasswordHasher
 

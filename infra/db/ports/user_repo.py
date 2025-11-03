@@ -1,9 +1,11 @@
 """SQLAlchemy implementation of the UserRepository port."""
 
+from typing import cast
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from core.domain.user import User
+from core.domain.user_domain import User
 from core.ports.user_repo import UserRepository
 from infra.db.models.users import UserModel
 
@@ -76,7 +78,7 @@ class SqlAlchemyUserPort(UserRepository):
         model = self.session.get(UserModel, user_id)
         return self._to_domain(model) if model else None
 
-    def update(self, user: User) -> None:
+    def update(self, user: User) -> User:
         """Update an existing user record.
 
         Args:
@@ -89,6 +91,7 @@ class SqlAlchemyUserPort(UserRepository):
             model.email = user.email
             model.password_hash = user.password_hash
             model.updated_at = user.updated_at
+        return user
 
     def list_all(self) -> list[User]:
         """List all users in the system.
@@ -101,7 +104,10 @@ class SqlAlchemyUserPort(UserRepository):
         return [self._to_domain(m) for m in models]
 
     def get_max_user_id(self) -> int | None:
-        return self.session.query(func.max(UserModel.user_id)).scalar()
+        """Get the maximum user ID currently in use."""
+        return cast(
+            int | None, self.session.query(func.max(UserModel.user_id)).scalar()
+        )
 
     def delete(self, user_id: int) -> None:
         """Delete a user by ID.

@@ -6,8 +6,8 @@ import pytest
 from sqlalchemy.orm import Session
 
 from infra.services.auth_service import get_auth_service
-from core.services.auth_service import AuthService
-from core.domain.user import User
+from core.services.auth_services_core import AuthService
+from core.domain.user_domain import User
 from infra.db.pg_database import session_factory
 from infra.db.models.users import UserModel
 from infra.db.models.users import SessionModel  # ✅ Correct model for deletion

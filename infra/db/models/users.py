@@ -1,7 +1,6 @@
 """Database schema definitions for user management."""
 
 from datetime import UTC, datetime
-from typing import ClassVar
 from uuid import uuid4
 
 from sqlalchemy import DateTime, ForeignKey, String
@@ -15,7 +14,7 @@ class UserModel(BaseModel):
     """ORM model for system users."""
 
     __tablename__ = "users"
-    __table_args__: ClassVar[dict] = {
+    __table_args__ = {  # noqa: RUF012
         "schema": "users",
         "comment": "Stores system user identities and credentials",
     }
@@ -36,7 +35,7 @@ class SessionModel(BaseModel):
     """ORM model for user sessions."""
 
     __tablename__ = "sessions"
-    __table_args__: ClassVar[dict] = {
+    __table_args__ = {  # noqa: RUF012
         "schema": "users",
         "comment": "Tracks user session lifecycle and metadata",
     }

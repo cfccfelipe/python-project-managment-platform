@@ -14,7 +14,7 @@ from apps.api.v1.schemas.user import (
     UserCreate,
     UserResponse,
 )
-from core.services.auth_service import AuthService
+from core.services.auth_services_core import AuthService
 from infra.db.pg_database import session_factory
 from infra.services.auth_service import get_auth_service
 
@@ -36,7 +36,7 @@ def register_user(
     payload: UserCreate,
     db: Annotated[Session, Depends(get_db)],
     service: Annotated[AuthService, Depends(get_service)],
-) -> UserResponse:
+) -> UserResponse | JSONResponse:
     """Register a new user."""
     try:
         user = service.register(payload.name, payload.email, payload.password)

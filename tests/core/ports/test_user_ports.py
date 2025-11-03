@@ -1,4 +1,4 @@
-from core.domain.user import User
+from core.domain.user_domain import User
 from core.ports.user_repo import UserRepository
 from typing import Optional
 

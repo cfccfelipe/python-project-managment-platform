@@ -1,7 +1,7 @@
 """JWT generation and validation utilities."""
 
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 from uuid import UUID
 
 import jwt
@@ -53,4 +53,4 @@ def decode_jwt(token: str, secret: str, algorithm: str = "HS256") -> dict[str, A
         jwt.InvalidTokenError: If token is malformed or invalid.
 
     """
-    return jwt.decode(token, secret, algorithms=[algorithm])
+    return cast(dict[str, Any], jwt.decode(token, secret, algorithms=[algorithm]))

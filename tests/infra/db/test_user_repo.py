@@ -2,7 +2,7 @@ import pytest
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from core.domain.user import User
+from core.domain.user_domain import User
 
 from infra.db.unit_of_work import SqlAlchemyUnitOfWork
 from infra.db.ports.user_repo import SqlAlchemyUserPort

@@ -1,4 +1,4 @@
-from core.domain.session import Session
+from core.domain.session_domain import Session
 from core.ports.session_repo import SessionRepository
 from uuid import UUID
 from datetime import datetime, timedelta, UTC

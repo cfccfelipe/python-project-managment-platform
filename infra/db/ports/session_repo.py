@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session as SQLASession
 
-from core.domain.session import Session
+from core.domain.session_domain import Session
 from core.ports.session_repo import SessionRepository
 from infra.db.models.users import SessionModel
 
@@ -36,7 +36,7 @@ class SqlAlchemySessionPort(SessionRepository):
         """
         self.session = session
 
-    def add(self, session: Session) -> None:
+    def add(self, session: Session) -> Session:
         """Persist a new session to the database.
 
         The session is stored with `revoked_at = None`, indicating it is active.
@@ -52,8 +52,9 @@ class SqlAlchemySessionPort(SessionRepository):
             revoked_at=None,
         )
         self.session.add(model)
+        return session
 
-    def revoke(self, session_id: UUID) -> None:
+    def revoke(self, session_id: UUID) -> Session:
         """Mark a session as revoked by setting its `revoked_at` timestamp.
 
         Args:
@@ -61,8 +62,10 @@ class SqlAlchemySessionPort(SessionRepository):
 
         """
         model = self.session.get(SessionModel, session_id)
-        if model:
-            model.revoked_at = datetime.now(UTC)
+        if model is None:
+            raise ValueError(f"Session {session_id} not found")
+        model.revoked_at = datetime.now(UTC)
+        return self._to_domain(model)
 
     def delete(self, session_id: UUID) -> None:
         """Permanently delete a session from the database.
@@ -137,7 +140,7 @@ class SqlAlchemySessionPort(SessionRepository):
         )
         return [self._to_domain(m) for m in models]
 
-    def update(self, session: Session) -> None:
+    def update(self, session: Session) -> Session:
         """Update an existing session's `user_id`.
 
         This method does not modify revocation or timestamps.
@@ -145,10 +148,15 @@ class SqlAlchemySessionPort(SessionRepository):
         Args:
             session (Session): Updated domain session entity.
 
+        Returns:
+            Session | None: Updated session if found, otherwise None.
+
         """
         model = self.session.get(SessionModel, session.session_id)
-        if model:
-            model.user_id = session.user_id
+        if model is None:
+            raise ValueError(f"Session {session.session_id} not found")
+        model.user_id = session.user_id
+        return self._to_domain(model)
 
     def touch(self, session_id: UUID) -> None:
         """Update the `last_active_at` timestamp to reflect recent activity.
@@ -172,7 +180,7 @@ class SqlAlchemySessionPort(SessionRepository):
 
         """
         return Session(
-            session_id=model.session_id,
+            session_id=UUID(str(model.session_id)),
             user_id=model.user_id,
             created_at=model.created_at,
         )

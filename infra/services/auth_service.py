@@ -6,16 +6,19 @@ from core.ports.password_hasher import PasswordHasher
 from core.ports.session_repo import SessionRepository
 from core.ports.token_provider import TokenProvider
 from core.ports.user_repo import UserRepository
-from core.services.auth_service import AuthService
+from core.services.auth_services_core import AuthService
 from infra.auth.password import BcryptPasswordHasher, Sha256PasswordHasher
 from infra.auth.tokens import JwtTokenProvider
+from infra.config.auth import AuthSettings
 from infra.config.bunddle import settings
 from infra.config.types import PasswordAlgorithm
 from infra.db.ports.session_repo import SqlAlchemySessionPort
 from infra.db.ports.user_repo import SqlAlchemyUserPort
 
 
-def get_auth_service(db: Session, settings: dict = settings.auth) -> AuthService:
+def get_auth_service(
+    db: Session, settings: AuthSettings = settings.auth
+) -> AuthService:
     """Assemble AuthService with configured infrastructure components.
 
     Args:
