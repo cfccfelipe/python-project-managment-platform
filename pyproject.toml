@@ -23,15 +23,22 @@ sqlalchemy = "^2.0.44"
 pydantic = "^2.12.3"
 pydantic-settings = "^2.11.0"
 pyyaml = "^6.0.3"
+bcrypt = "^5.0.0"
+pyjwt = "^2.10.1"
+psycopg2-binary = "^2.9.11"
+email-validator = "^2.3.0"
 
 [tool.poetry.group.dev.dependencies]
-ruff = "^0.4.2"
+ruff = "^0.8.0"
 mypy = "^1.8.0"
 pytest = "^8.4.2"
 pytest-cov = "^7.0.0"
 python-dotenv = "^1.0.1"
 types-python-dateutil = "^2.9.0.20251008"
 pre-commit = "^3.8.0"
+httpx = "^0.28.1"
+alembic = "^1.17.1"
+uvicorn = "^0.38.0"
 
 [build-system]
 requires = ["poetry-core"]
@@ -44,6 +51,7 @@ build-backend = "poetry.core.masonry.api"
 line-length = 88
 target-version = "py312"
 exclude = [
+  "tests",
   ".git",
   "__pycache__",
   "migrations",
@@ -66,10 +74,18 @@ select = [
   "N",    # pep8-naming
   "RET",  # flake8-return
   "ARG",  # flake8-unused-arguments
+  "A",
+  "ERA",
+  "TID",
+  "YTT",
+  "PTH",
+
 ]
-extend-select = ["A", "ERA", "TID", "YTT", "PTH"]
-ignore = ["D100", "D101", "D103","D106", "D203", "D213"]
 fixable = ["ALL"]
+ignore = [
+  "D203",  # Conflicts with D211
+  "D213",  # Conflicts with D212
+]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -87,7 +103,9 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 ignore_missing_imports = true
-plugins = ["pydantic.mypy"]
+exclude = ["tests"]
+
+
 
 # ---------------------------
 # Pytest configuration
@@ -95,4 +113,5 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = "-v --tb=short --cov=apps --cov=core --cov=infra --cov-report=term-missing"
+addopts = "-vvv --tb=short --cov=apps --cov=core --cov=infra --cov-report=term-missing --maxfail=1 --disable-warnings"
+

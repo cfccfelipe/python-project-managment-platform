@@ -24,8 +24,8 @@ It enables users to create, update, share, and audit project profiles with secur
 - **Event Processing**: AWS Lambda
 - **Containerization**: Docker & Docker Compose
 - **Infra as Code**: Terraform (AWS ECS/ECR, RDS, S3, IAM)
-- **Validation**: Pydantic
-- **Environment**: Poetry for deps, Make for automation, Gitlab
+- **Validation**: Pydantic v2 - Mypy
+- **Environment**: Poetry for deps, Make for automation, Gitlabs
 
 ---
 
@@ -43,7 +43,7 @@ projectpulse/
 │  ├─ db/                     # SQLAlchemy models, repos, migrations
 │  ├─ storage/                # S3 adapter
 │  ├─ auth/                   # JWT, password hashing
-│  └─ config/                 # Settings (Pydantic)
+│  └─ config/                 # Settings (Pydantic v2)
 ├─ deployments/
 │  ├─ docker/                 # Dockerfiles
 │  ├─ compose/                # docker-compose.yml
