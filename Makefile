@@ -13,13 +13,13 @@ setup: ## Install dependencies with Poetry
 precommit: ## Install pre-commit hooks
 	@poetry run ruff check .
 	@poetry run mypy apps core infra
-	@poetry run pytest --cov --cov-report=term-missing --disable-warnings --maxfail=1 -vvv
+	@poetry run pytest
 
 # ---------------------------
 # 🚀 Development
 # ---------------------------
 dev: ## Run API locally with uvicorn
-	@poetry run uvicorn apps.api.main:app --reload --host 0.0.0.0 --port 8000
+	@poetry run uvicorn apps.api.v1.main:app --reload --host 0.0.0.0 --port 8000
 
 up: ## Start stack with Docker Compose
 	@docker compose -f deployments/compose/docker-compose.yml up -d
@@ -47,7 +47,7 @@ typecheck: ## Run Mypy type checks
 # 🧪 Testing
 # ---------------------------
 test:
-	@poetry run pytest --cov --cov-report=term-missing --disable-warnings --maxfail=1 -vvv
+	@poetry run pytest
 
 # ---------------------------
 # 🗄️ Database
