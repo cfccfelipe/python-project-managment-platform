@@ -3,7 +3,7 @@ import pytest
 from alembic.config import Config
 from alembic import command
 import pytest
-
+from infra.services.auth_service import get_auth_service
 from sqlalchemy.orm import Session
 from infra.db.pg_database import session_factory
 from core.domain.user_domain import User
@@ -22,6 +22,11 @@ UTC = ZoneInfo("UTC")
 from core.services.auth_services_core import AuthService
 from infra.auth.tokens import JwtTokenProvider
 from infra.auth.password import Sha256PasswordHasher
+from infra.db.models.references import (
+    PhaseReferenceModel,
+    LicenseReferenceModel,
+    PriorityReferenceModel,
+)
 
 @pytest.fixture
 def session() -> Session:
@@ -30,7 +35,7 @@ def session() -> Session:
 
 @pytest.fixture
 def sample_user() -> User:
-    """Creates and cleans a sample User domain entity for testing."""
+    """Creates and inserts a sample User domain entity for testing using repository methods only."""
     now = datetime.now(UTC)
     user = User(
         user_id=99,
@@ -42,16 +47,73 @@ def sample_user() -> User:
     )
 
     with SqlAlchemyUnitOfWork(session_factory) as uow:
-        # ✅ Eliminar primero las sesiones que referencian al usuario
+        # ✅ Eliminar sesiones si existen
         sessions = uow.users_sessions.get_by_user_id(user.user_id)
         for s in sessions:
             uow.users_sessions.delete(s.session_id)
 
-        # ✅ Luego eliminar el usuario
-        uow.users.delete(user.user_id)
+        # ✅ Verificar si el usuario ya existe
+        existing = uow.users.get_by_id(user.user_id)
+
+        if not existing:
+            # ✅ Insertar usando el repositorio
+            uow.users.add(user)
+
         uow.commit()
 
     return user
+
+
+@pytest.fixture(scope="function")
+def seed_reference_ids():
+    phase_name = "Planning"
+    license_name = "MIT"
+    priority_name = "High"
+
+    with SqlAlchemyUnitOfWork(session_factory) as uow:
+        # Phase
+        phase = (
+            uow.session.query(PhaseReferenceModel)
+            .filter_by(phase_name=phase_name)
+            .first()
+        )
+        if not phase:
+            phase = PhaseReferenceModel(phase_name=phase_name)
+            uow.session.add(phase)
+            uow.session.flush()
+        phase_id = phase.phase_id
+
+        # License
+        license = (
+            uow.session.query(LicenseReferenceModel)
+            .filter_by(license_name=license_name)
+            .first()
+        )
+        if not license:
+            license = LicenseReferenceModel(license_name=license_name)
+            uow.session.add(license)
+            uow.session.flush()
+        license_id = license.license_id
+
+        # Priority
+        priority = (
+            uow.session.query(PriorityReferenceModel)
+            .filter_by(priority_name=priority_name)
+            .first()
+        )
+        if not priority:
+            priority = PriorityReferenceModel(priority_name=priority_name)
+            uow.session.add(priority)
+            uow.session.flush()
+        priority_id = priority.priority_id
+
+        uow.commit()
+
+    return {
+        "phase_id": phase_id,
+        "license_id": license_id,
+        "priority_id": priority_id,
+    }
 
 @pytest.fixture
 def sample_session() -> tuple[User, SessionDomain]:
@@ -96,4 +158,38 @@ def apply_migrations():
     config = Config("alembic.ini")
     command.upgrade(config, "head")
 
+@pytest.fixture
+def owner_token():
+    db = session_factory()
+    service = get_auth_service(db)
 
+    email = "felipe@example.com"
+    password = "secure123"
+
+    # Check if user already exists
+    user = service.user_repo.get_by_email(email)
+    if not user:
+        service.register("Felipe", email, password)
+        db.commit()
+
+    token = service.login(email, password)
+    db.commit()
+    return token
+
+@pytest.fixture
+def auth_header(owner_token):
+    return {"Authorization": f"Bearer {owner_token}"}
+
+
+@pytest.fixture
+def project_payload(seed_reference_ids):
+    return {
+        "title": "E2E Project",
+        "description": "Created via TestClient",
+        "endpoints": {"api": "https://example.com"},  # ✅ HttpUrl
+        "settings": {"theme": "dark"},
+        "image_url": "https://cdn.example.com/image.png",  # ✅ HttpUrl
+        "phase_id": seed_reference_ids["phase_id"],        # ✅ int
+        "license_id": seed_reference_ids["license_id"],    # ✅ int
+        "priority_id": seed_reference_ids["priority_id"],  # ✅ int
+    }

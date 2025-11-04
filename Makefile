@@ -18,8 +18,11 @@ precommit: ## Install pre-commit hooks
 # ---------------------------
 # 🚀 Development
 # ---------------------------
-dev: ## Run API locally with uvicorn
+back: ## Run API locally with uvicorn
 	@poetry run uvicorn apps.api.v1.main:app --reload --host 0.0.0.0 --port 8000
+
+front: ## Run Frontend locally
+	@cd apps/frontend && npm run dev
 
 up: ## Start stack with Docker Compose
 	@docker compose -f deployments/compose/docker-compose.yml up -d

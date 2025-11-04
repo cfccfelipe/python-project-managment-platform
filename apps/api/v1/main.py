@@ -1,8 +1,9 @@
 """Main application entry point for the Project Management Platform API."""
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from apps.api.v1.routes import auth
+from apps.api.v1.routes import auth, projects_routes, reference_routes
 
 app = FastAPI(
     title="Project Management Platform API",
@@ -18,3 +19,13 @@ def root() -> dict:
 
 
 app.include_router(auth.router, prefix="/auth", tags=["Auth"])
+app.include_router(projects_routes.router, tags=["Projects"])
+app.include_router(reference_routes.router, tags=["Reference"])
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # o ["*"] para desarrollo
+    allow_credentials=True,
+    allow_methods=["*"],  # ✅ permite GET, POST, PUT, DELETE, OPTIONS
+    allow_headers=["*"],  # ✅ permite Authorization, Content-Type, etc.
+)

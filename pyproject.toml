@@ -11,7 +11,7 @@ packages = [
 ]
 
 [tool.poetry.scripts]
-start = "apps.api.main:main"
+start = "uvicorn apps.api.v1.main:app --reload"
 audit-tests = "scripts.run_audit_tests:run"
 utils-tests = "scripts.run_utils_tests:run"
 
@@ -113,5 +113,5 @@ exclude = ["tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = "-vvv --tb=short --cov=apps --cov=core --cov=infra --cov-report=term-missing --maxfail=1 --disable-warnings"
+addopts = "-vvv --tb=short --cov=apps --cov=core --cov=infra --cov-report=term-missing --maxfail=1"
 
