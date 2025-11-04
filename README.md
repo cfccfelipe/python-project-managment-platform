@@ -92,6 +92,7 @@ All endpoints require authorization.
 ### 👤 Auth
 - POST /auth — Register new user
 - POST /login — Authenticate and receive JWT
+- POST /logout - Revoke tokens
 
 ### 📂 Projects
 - POST /projects — Create project

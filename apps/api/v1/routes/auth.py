@@ -1,5 +1,6 @@
 """Authentication routes for the Project Management Platform API."""
 
+from collections.abc import Generator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -21,9 +22,13 @@ from infra.services.auth_service import get_auth_service
 router = APIRouter()
 
 
-def get_db() -> Session:
-    """Dependency to get a database session."""
-    return session_factory()
+def get_db() -> Generator[Session, None, None]:
+    """Yield a SQLAlchemy session and ensure it's closed."""
+    db = session_factory()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def get_service(db: Annotated[Session, Depends(get_db)]) -> AuthService:
