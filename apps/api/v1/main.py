@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from apps.api.v1.routes import auth, projects_routes, reference_routes
+from apps.api.v1.routes import auth, document_routes, projects_routes, reference_routes
 
 app = FastAPI(
     title="Project Management Platform API",
@@ -18,9 +18,11 @@ def root() -> dict:
     return {"message": "API is running"}
 
 
+app.include_router(document_routes.router, tags=["Documents"])
 app.include_router(auth.router, prefix="/auth", tags=["Auth"])
 app.include_router(projects_routes.router, tags=["Projects"])
 app.include_router(reference_routes.router, tags=["Reference"])
+
 
 app.add_middleware(
     CORSMiddleware,

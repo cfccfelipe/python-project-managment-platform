@@ -103,7 +103,7 @@ All endpoints require authorization.
 
 ### 📄 Documents
 - GET /project/<id>/documents — List project documents
-- POST /project/<id>/documents — Upload documents
+- POST /project/<>/documents — Upload documents
 - GET /document/<id> — Download document
 - PUT /document/<id> — Update document
 - DELETE /document/<id> — Delete document

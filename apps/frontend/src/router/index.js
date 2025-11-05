@@ -47,12 +47,32 @@ const routes = [
     props: true,
   },
   {
-  path: '/reference/create',
-  name: 'reference-create',
-  component: () => import('../views/ReferenceCreate.vue'),
-  meta: { requiresAuth: true },
- },
-
+    path: '/project/:id/documents/upload',
+    name: 'project-document-upload',
+    component: () => import('../views/ProjectDocumentUpload.vue'),
+    meta: { requiresAuth: true },
+    props: true,
+  },
+  {
+    path: '/project/:id/documents',
+    name: 'project-documents-view',
+    component: () => import('../views/DocumentsList.vue'),
+    meta: { requiresAuth: true },
+    props: true,
+  },
+  {
+    path: '/project/:id/documents/:documentId/edit',
+    name: 'document-edit',
+    component: () => import('../views/DocumentEdit.vue'),
+    meta: { requiresAuth: true },
+    props: true,
+  },
+  {
+    path: '/reference/create',
+    name: 'reference-create',
+    component: () => import('../views/ReferenceCreate.vue'),
+    meta: { requiresAuth: true },
+  },
 ]
 
 const router = createRouter({

@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     proxy: {
-      '^/(auth|catalog|projects|project|reference)': {
+      '^/(auth|catalog|projects|project|reference|document)': {
         target: 'http://localhost:8000',
         changeOrigin: true,
         secure: false,
