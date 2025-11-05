@@ -22,12 +22,22 @@ UTC = ZoneInfo("UTC")
 from core.services.auth_services_core import AuthService
 from infra.auth.tokens import JwtTokenProvider
 from infra.auth.password import Sha256PasswordHasher
+
+from core.domain.project_domain import Project
+from core.domain.user_domain import User
+from infra.db.unit_of_work import SqlAlchemyUnitOfWork
+from infra.db.ports.project_repo import SqlAlchemyProjectPort
+
+import pytest
+from infra.db.unit_of_work import SqlAlchemyUnitOfWork
+from infra.db.pg_database import session_factory
 from infra.db.models.references import (
     PhaseReferenceModel,
     LicenseReferenceModel,
     PriorityReferenceModel,
+    FiletypeReferenceModel,
+    StorageReferenceModel,
 )
-
 @pytest.fixture
 def session() -> Session:
     """Provides a session factory for database sessions."""
@@ -64,11 +74,16 @@ def sample_user() -> User:
     return user
 
 
+
+
+
 @pytest.fixture(scope="function")
 def seed_reference_ids():
     phase_name = "Planning"
     license_name = "MIT"
     priority_name = "High"
+    filetype_name = "PDF"
+    storage_name = "S3"
 
     with SqlAlchemyUnitOfWork(session_factory) as uow:
         # Phase
@@ -107,13 +122,50 @@ def seed_reference_ids():
             uow.session.flush()
         priority_id = priority.priority_id
 
+        # Filetype
+        filetype = (
+            uow.session.query(FiletypeReferenceModel)
+            .filter_by(extension="pdf")
+            .first()
+        )
+        if not filetype:
+            filetype = FiletypeReferenceModel(
+                extension="pdf",
+                mime_type="application/pdf",
+                description="PDF document"
+            )
+            uow.session.add(filetype)
+            uow.session.flush()
+
+        filetype_id = filetype.filetype_id
+
+        # Storage
+        storage = (
+            uow.session.query(StorageReferenceModel)
+            .filter_by(provider="S3")
+            .first()
+        )
+        if not storage:
+            storage = StorageReferenceModel(
+                provider="S3",
+                location="us-east-1",
+                retention_policy="30d"
+            )
+            uow.session.add(storage)
+            uow.session.flush()
+
+        storage_id = storage.storage_id
+
         uow.commit()
 
     return {
         "phase_id": phase_id,
         "license_id": license_id,
         "priority_id": priority_id,
+        "filetype_id": filetype_id,
+        "storage_id": storage_id,
     }
+
 
 @pytest.fixture
 def sample_session() -> tuple[User, SessionDomain]:
@@ -193,3 +245,40 @@ def project_payload(seed_reference_ids):
         "license_id": seed_reference_ids["license_id"],    # ✅ int
         "priority_id": seed_reference_ids["priority_id"],  # ✅ int
     }
+def make_project(owner_id: int, phase_id: int, license_id: int, priority_id: int) -> Project:
+    return Project(
+        project_id=uuid4(),
+        title="Fixture Project",
+        description="Created for testing",
+        endpoints={"api": "https://example.com"},
+        settings={"theme": "light"},
+        owner_id=owner_id,
+        image_url=None,
+        phase_id=phase_id,
+        license_id=license_id,
+        priority_id=priority_id,
+        version=0.1,
+        created_at=datetime.now(UTC),
+        updated_at=None,
+        updated_by=None,
+        deleted_at=None,
+    )
+
+
+@pytest.fixture
+def sample_project(sample_user, seed_reference_ids) -> Project:
+    """Create and persist a sample project for integration tests."""
+    project = make_project(
+        owner_id=sample_user.user_id,
+        phase_id=seed_reference_ids["phase_id"],
+        license_id=seed_reference_ids["license_id"],
+        priority_id=seed_reference_ids["priority_id"],
+    )
+
+    with SqlAlchemyUnitOfWork(session_factory) as uow:
+        repo = SqlAlchemyProjectPort(uow.session)
+        repo.add(project)
+        uow.commit()
+
+    return project
+

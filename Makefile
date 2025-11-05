@@ -24,6 +24,15 @@ back: ## Run API locally with uvicorn
 front: ## Run Frontend locally
 	@cd apps/frontend && npm run dev
 
+terraform: ## Up AWS services
+	@cd deployments/terraform && terraform init
+	@# 	export $(grep -v '^#' .env | xargs)
+	@# terraform apply
+	@cd deployments/terraform && terraform plan -var="bucket_name=my-agent-storage"
+	@cd deployments/terraform && terraform apply -var="bucket_name=my-agent-storage"
+clean: ## Clean up all resources
+	@cd deployments/terraform && terraform destroy
+
 up: ## Start stack with Docker Compose
 	@docker compose -f deployments/compose/docker-compose.yml up -d
 

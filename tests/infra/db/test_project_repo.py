@@ -38,7 +38,12 @@ def make_project(owner_id: int, phase_id: int, license_id: int, priority_id: int
 
 
 def test_add_and_get_by_id(sample_user, seed_reference_ids):
-    project = make_project(owner_id=sample_user.user_id, **seed_reference_ids)
+    project_seeds = {
+        k: v for k, v in seed_reference_ids.items()
+        if k in {"phase_id", "license_id", "priority_id"}
+    }
+
+    project = make_project(owner_id=sample_user.user_id, **project_seeds)
 
     with SqlAlchemyUnitOfWork(session_factory) as uow:
         repo = SqlAlchemyProjectPort(uow.session)
@@ -55,7 +60,13 @@ def test_add_and_get_by_id(sample_user, seed_reference_ids):
 
 
 def test_update_project(sample_user, seed_reference_ids):
-    project = make_project(owner_id=sample_user.user_id, **seed_reference_ids)
+    project_seeds = {
+        k: v for k, v in seed_reference_ids.items()
+        if k in {"phase_id", "license_id", "priority_id"}
+    }
+
+    project = make_project(owner_id=sample_user.user_id, **project_seeds)
+
 
     with SqlAlchemyUnitOfWork(session_factory) as uow:
         repo = SqlAlchemyProjectPort(uow.session)
@@ -89,7 +100,12 @@ def test_update_project(sample_user, seed_reference_ids):
 
 
 def test_soft_delete_project(sample_user, seed_reference_ids):
-    project = make_project(owner_id=sample_user.user_id, **seed_reference_ids)
+    project_seeds = {
+        k: v for k, v in seed_reference_ids.items()
+        if k in {"phase_id", "license_id", "priority_id"}
+    }
+
+    project = make_project(owner_id=sample_user.user_id, **project_seeds)
     editor_id = sample_user.user_id
 
     with SqlAlchemyUnitOfWork(session_factory) as uow:
@@ -107,6 +123,12 @@ def test_soft_delete_project(sample_user, seed_reference_ids):
 
 
 def test_list_by_user(sample_user, seed_reference_ids):
+    seed_reference_ids = {
+        k: v for k, v in seed_reference_ids.items()
+        if k in {"phase_id", "license_id", "priority_id"}
+    }
+
+
     project_ids = []
 
     with SqlAlchemyUnitOfWork(session_factory) as uow:
@@ -128,6 +150,10 @@ def test_list_by_user(sample_user, seed_reference_ids):
 
 
 def test_list_recent(sample_user, seed_reference_ids):
+    seed_reference_ids = {
+        k: v for k, v in seed_reference_ids.items()
+        if k in {"phase_id", "license_id", "priority_id"}
+    }
     with SqlAlchemyUnitOfWork(session_factory) as uow:
         repo = SqlAlchemyProjectPort(uow.session)
         for _ in range(3):
@@ -142,6 +168,10 @@ def test_list_recent(sample_user, seed_reference_ids):
 
 
 def test_exists(sample_user, seed_reference_ids):
+    seed_reference_ids = {
+        k: v for k, v in seed_reference_ids.items()
+        if k in {"phase_id", "license_id", "priority_id"}
+    }
     project = make_project(owner_id=sample_user.user_id, **seed_reference_ids)
 
     with SqlAlchemyUnitOfWork(session_factory) as uow:
@@ -187,6 +217,10 @@ def test_soft_delete_nonexistent_project_raises():
         with pytest.raises(ValueError, match="Project not found."):
             repo.soft_delete(uuid4(), editor_id=99)
 def test_to_domain_handles_null_updated_by(sample_user, seed_reference_ids):
+    seed_reference_ids = {
+        k: v for k, v in seed_reference_ids.items()
+        if k in {"phase_id", "license_id", "priority_id"}
+    }
     project = make_project(owner_id=sample_user.user_id, **seed_reference_ids)
 
 
