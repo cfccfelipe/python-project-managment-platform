@@ -176,6 +176,13 @@ class SqlAlchemyProjectPort(ProjectRepository):
             is not None
         )
 
+    def get_many_by_ids(self, ids: list[UUID]) -> list[Project]:
+        """Return multiple projects by their IDs."""
+        records = (
+            self.db.query(ProjectModel).filter(ProjectModel.project_id.in_(ids)).all()
+        )
+        return [self._to_domain(r) for r in records]
+
     def _to_domain(self, model: ProjectModel) -> Project:
         """Convert ORM model to domain entity."""
         return Project(

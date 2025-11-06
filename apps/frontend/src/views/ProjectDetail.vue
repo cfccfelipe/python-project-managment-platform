@@ -25,6 +25,7 @@
           </ul>
         </div>
       </div>
+
       <!-- 🎯 Unified Actions -->
       <div class="actions">
         <RouterLink :to="`/project/${project.project_id}/documents`" class="btn view">
@@ -36,12 +37,30 @@
         <RouterLink :to="`/project/${project.project_id}/edit`" class="btn edit">
           ✏️ Edit Project
         </RouterLink>
+        <RouterLink :to="`/project/${project.project_id}/invite`" class="btn invite">
+          🤝Invite Collaborator
+        </RouterLink>
+
         <button @click="goBack" class="btn back">⬅️ Back to Dashboard</button>
       </div>
 
       <!-- 📄 Document Preview -->
       <div class="section">
         <ProjectDocumentsPreview :documents="filteredDocuments" />
+      </div>
+      <!-- 👥 Collaborators -->
+      <div class="section">
+        <h4>Collaborators</h4>
+        <div v-if="loadingCollaborators">Loading collaborators...</div>
+        <div v-else-if="collaborators.length === 0">No collaborators yet.</div>
+        <ul v-else class="collaborators">
+          <li v-for="c in collaborators" :key="`${c.user_id}-${c.role}`">
+            <strong>User ID:</strong> {{ c.user_id }} |
+            <strong>Role:</strong> {{ c.role }} |
+            <strong>Invited By:</strong> {{ c.invited_by }} |
+            <strong>Invited At:</strong> {{ formatDate(c.invited_at) }}
+          </li>
+        </ul>
       </div>
       <!-- 🌐 Endpoints -->
       <div class="section">
@@ -96,9 +115,6 @@
         </ul>
         <button class="btn add">➕ Add Tag</button>
       </div>
-
-
-
     </div>
   </div>
 </template>
@@ -116,15 +132,15 @@ const auth = useAuthStore()
 
 const project = ref(null)
 const documents = ref([])
+const collaborators = ref([])
 const loading = ref(true)
+const loadingCollaborators = ref(true)
 const error = ref(null)
 
 onMounted(async () => {
   try {
     const res = await axios.get(`/project/${route.params.id}/info`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
+      headers: { Authorization: `Bearer ${auth.token}` },
     })
     project.value = res.data
 
@@ -138,15 +154,19 @@ onMounted(async () => {
     p.features = Array.isArray(p.features) ? p.features : []
 
     const docsRes = await axios.get(`/project/${route.params.id}/documents`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
+      headers: { Authorization: `Bearer ${auth.token}` },
     })
     documents.value = docsRes.data.documents || []
+
+    const collabRes = await axios.get(`/project/${route.params.id}/collaborators`, {
+      headers: { Authorization: `Bearer ${auth.token}` },
+    })
+    collaborators.value = collabRes.data || []
   } catch (err) {
     error.value = err.response?.data?.detail || 'Failed to load project.'
   } finally {
     loading.value = false
+    loadingCollaborators.value = false
   }
 })
 
@@ -168,6 +188,10 @@ const updatedAt = computed(() =>
 const filteredDocuments = computed(() =>
   documents.value.filter(doc => doc.deleted_at == null)
 )
+
+const formatDate = (iso) => {
+  return iso ? new Date(iso).toLocaleString() : '—'
+}
 </script>
 
 <style scoped>
@@ -305,5 +329,27 @@ const filteredDocuments = computed(() =>
 .btn.back {
   background-color: #6c757d;
   color: white;
+}
+.section h4 {
+  margin-top: 2rem;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.collaborators {
+  list-style: none;
+  padding: 0;
+  margin-top: 1rem;
+}
+
+.collaborators li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.95rem;
+  color: #444;
+}
+
+.collaborators li strong {
+  color: #222;
 }
 </style>

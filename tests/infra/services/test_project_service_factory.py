@@ -7,6 +7,8 @@ from infra.services.project_service import get_project_service
 from infra.db.unit_of_work import SqlAlchemyUnitOfWork
 from infra.db.pg_database import session_factory
 from core.domain.project_domain import Project
+from core.domain.user_domain import User
+from core.domain.project_collaborator import CollaboratorRole
 
 UTC = ZoneInfo("UTC")
 
@@ -42,6 +44,9 @@ def unpack_project(project: Project) -> dict:
     }
 
 
+
+
+
 def test_create_and_get_project(sample_user, seed_reference_ids):
     with SqlAlchemyUnitOfWork(session_factory) as uow:
         service = get_project_service(uow.session)
@@ -61,7 +66,7 @@ def test_list_projects(sample_user, seed_reference_ids):
             project = make_project(sample_user.user_id, seed_reference_ids)
             service.create(**unpack_project(project))
         uow.commit()
-        results = service.list(sample_user.user_id)
+        results = service.list_projects(sample_user.user_id)
 
     assert len(results) >= 2
     assert all(p.owner_id == sample_user.user_id for p in results)
@@ -94,3 +99,29 @@ def test_delete_project(sample_user, seed_reference_ids):
 
     assert deleted.deleted_at is not None
     assert deleted.updated_by == sample_user.user_id
+
+
+def test_invite_collaborator(sample_user, collaborator_user, seed_reference_ids):
+    with SqlAlchemyUnitOfWork(session_factory) as uow:
+        service = get_project_service(uow.session)
+
+        # ✅ Crear proyecto con sample_user como owner
+        project = make_project(sample_user.user_id, seed_reference_ids)
+        created = service.create(**unpack_project(project))
+        uow.commit()
+
+        # ✅ Invitar collaborator_user como editor
+        service.invite(
+            project_id=created.project_id,
+            invited_by=sample_user.user_id,
+            user_id=collaborator_user.user_id,
+            role=CollaboratorRole.EDITOR.value,
+        )
+        uow.commit()
+
+        # ✅ Validar que el rol fue asignado correctamente
+        role = uow.project_collaborators.get_role(
+            user_id=collaborator_user.user_id,
+            project_id=created.project_id,
+        )
+        assert role == CollaboratorRole.EDITOR.value

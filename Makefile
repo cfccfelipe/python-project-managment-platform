@@ -26,8 +26,7 @@ front: ## Run Frontend locally
 
 terraform: ## Up AWS services
 	@cd deployments/terraform && terraform init
-	@# 	export $(grep -v '^#' .env | xargs)
-	@# terraform apply
+	@cd deployments/terraform && terraform apply
 	@cd deployments/terraform && terraform plan -var="bucket_name=my-agent-storage"
 	@cd deployments/terraform && terraform apply -var="bucket_name=my-agent-storage"
 clean: ## Clean up all resources
@@ -35,7 +34,7 @@ clean: ## Clean up all resources
 
 up: ## Start stack with Docker Compose
 	@docker compose -f deployments/compose/docker-compose.yml up -d
-
+	@export $(grep -v '^#' .env | xargs)
 down: ## Stop stack
 	@docker compose -f deployments/compose/docker-compose.yml down
 

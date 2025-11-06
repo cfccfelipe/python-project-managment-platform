@@ -71,12 +71,11 @@ def test_soft_delete_project_success():
 
     result = use_case.execute(project_id, editor_id)
 
-    role_checker.assert_owner.assert_called_once_with(editor_id)
+    role_checker.assert_owner.assert_called_once_with(editor_id, project_id)  # ✅ corregido
     repo.get_by_id.assert_called_once_with(project_id)
     repo.update.assert_called_once_with(project)
     assert result.deleted_at is not None
     assert result.updated_by == editor_id
-
 
 
 def test_get_project_info_success():

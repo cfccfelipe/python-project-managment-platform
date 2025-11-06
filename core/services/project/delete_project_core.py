@@ -17,7 +17,7 @@ class DeleteProject:
 
     def execute(self, project_id: UUID, editor_id: int) -> Project:
         """Soft-delete a project after verifying edit permissions."""
-        self.role_checker.assert_owner(editor_id)
+        self.role_checker.assert_owner(editor_id, project_id)  # ✅ Correcto
 
         project = self.repo.get_by_id(project_id)
         if not project:

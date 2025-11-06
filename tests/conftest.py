@@ -38,6 +38,8 @@ from infra.db.models.references import (
     FiletypeReferenceModel,
     StorageReferenceModel,
 )
+
+
 @pytest.fixture
 def session() -> Session:
     """Provides a session factory for database sessions."""
@@ -74,7 +76,21 @@ def sample_user() -> User:
     return user
 
 
-
+@pytest.fixture
+def collaborator_user() -> User:
+    user = User(
+        user_id=88,
+        name="Collaborator",
+        email="collab@example.com",
+        password_hash="hashed",
+        created_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
+    )
+    with SqlAlchemyUnitOfWork(session_factory) as uow:
+        if not uow.users.get_by_id(user.user_id):
+            uow.users.add(user)
+        uow.commit()
+    return user
 
 
 @pytest.fixture(scope="function")

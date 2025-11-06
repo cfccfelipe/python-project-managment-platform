@@ -8,11 +8,12 @@ class RoleChecker(ABC):
     """Contract for verifying user roles and access capabilities."""
 
     @abstractmethod
-    def assert_owner(self, user_id: int) -> None:
+    def assert_owner(self, user_id: int, project_id: UUID) -> None:
         """Ensure the user is a project owner.
 
         Args:
-            user_id (UUID): The user's UUID.
+            user_id (int): The user's UUID.
+            project_id (UUID): The projec's UUID.
 
         Raises:
             PermissionError: If the user is not an owner.
@@ -44,6 +45,23 @@ class RoleChecker(ABC):
 
         Raises:
             PermissionError: If the user lacks edit access.
+
+        """
+        ...
+
+    @abstractmethod
+    def assert_collaborator(
+        self, user_id: int, project_id: UUID, required_role: str
+    ) -> None:
+        """Ensure the user is a collaborator with sufficient role.
+
+        Args:
+            user_id (int): The user's ID.
+            project_id (UUID): The project's ID.
+            required_role (str): Minimum required role ('viewer' or 'editor').
+
+        Raises:
+            PermissionError: If the user lacks sufficient collaboration access.
 
         """
         ...

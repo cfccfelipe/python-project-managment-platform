@@ -21,6 +21,7 @@ from typing import TypeVar
 
 from sqlalchemy.orm import Session
 
+from infra.db.ports.project_collaborator_repo import SqlAlchemyProjectCollaboratorPort
 from infra.db.ports.session_repo import SqlAlchemySessionPort
 from infra.db.ports.user_repo import SqlAlchemyUserPort
 
@@ -105,6 +106,7 @@ class SqlAlchemyUnitOfWork(SqlAlchemyUnitOfWorkBase):
         self._db_session = self._session_factory()
         self.users = SqlAlchemyUserPort(self._db_session)
         self.users_sessions = SqlAlchemySessionPort(self._db_session)
+        self.project_collaborators = SqlAlchemyProjectCollaboratorPort(self._db_session)
         return self
 
     def __exit__(

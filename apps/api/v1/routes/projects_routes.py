@@ -33,6 +33,7 @@ from core.services.project.update_project_core import (
 )
 from infra.auth.role_checker import SqlAlchemyRoleChecker
 from infra.db.pg_database import session_factory
+from infra.db.ports.project_collaborator_repo import SqlAlchemyProjectCollaboratorPort
 from infra.db.ports.project_repo import SqlAlchemyProjectPort
 
 router = APIRouter()
@@ -57,6 +58,13 @@ def get_role_checker(
 ) -> SqlAlchemyRoleChecker:
     """Check role."""
     return SqlAlchemyRoleChecker(db)
+
+
+def get_collab_repo(
+    db: Annotated[Session, Depends(get_db)],
+) -> SqlAlchemyProjectCollaboratorPort:
+    """Get projects where i colab."""
+    return SqlAlchemyProjectCollaboratorPort(db)
 
 
 @router.post(
@@ -97,14 +105,22 @@ def create_project(
 @router.get("/projects", response_model=ProjectListResponseDTO)
 def list_projects(
     repo: Annotated[SqlAlchemyProjectPort, Depends(get_repo)],
+    collab_repo: Annotated[SqlAlchemyProjectCollaboratorPort, Depends(get_collab_repo)],
     user: Annotated[User, Depends(get_current_user)],
 ) -> ProjectListResponseDTO:
-    """List projects."""
+    """List projects owned or invited to."""
     use_case = ListProjects(repo)
-    projects = use_case.execute(user.user_id)
+    owned_projects = use_case.execute(user.user_id)
 
-    # ✅ Convertir cada Project a ProjectResponseDTO
-    dto_projects = [ProjectResponseDTO.model_validate(p.__dict__) for p in projects]
+    # 🔹 Obtener proyectos donde el usuario es colaborador
+    invited_project_ids = collab_repo.list_project_ids_for_user(user.user_id)
+    invited_projects = repo.get_many_by_ids(invited_project_ids)
+
+    # 🔹 Unificar y eliminar duplicados si aplica
+    all_projects = {p.project_id: p for p in owned_projects + invited_projects}
+    dto_projects = [
+        ProjectResponseDTO.model_validate(p.__dict__) for p in all_projects.values()
+    ]
     return ProjectListResponseDTO(projects=dto_projects)
 
 

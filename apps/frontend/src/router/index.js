@@ -68,6 +68,13 @@ const routes = [
     props: true,
   },
   {
+    path: '/project/:id/invite',
+    name: 'project-invite',
+    component: () => import('../views/InviteCollaborator.vue'),
+    meta: { requiresAuth: true },
+    props: true,
+  },
+  {
     path: '/reference/create',
     name: 'reference-create',
     component: () => import('../views/ReferenceCreate.vue'),
