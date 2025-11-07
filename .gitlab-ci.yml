@@ -24,40 +24,49 @@ default:
       command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
   before_script:
     - apk add --no-cache docker-cli docker-compose curl
-    - echo "🐳 Verificando acceso al daemon Docker..."
-    - docker info || (echo "❌ Docker daemon no accesible" && exit 1)
-    - echo "🐳 Verificando versión de Docker Compose..."
+    - echo "🐳 Checking Docker daemon access..."
+    - docker info || (echo "❌ Docker daemon not accessible" && exit 1)
+    - echo "🐳 Checking Docker Compose version..."
     - docker compose -f $COMPOSE_FILE version
-    - echo "🚀 Levantando stack con Docker Compose..."
+    - echo "🚀 Starting Docker Compose stack..."
     - docker compose -f $COMPOSE_FILE up -d --wait
     - docker compose -f $COMPOSE_FILE ps
-    - echo "📋 Logs del contenedor DB:"
-    - docker compose -f $COMPOSE_FILE logs $DB_SERVICE || echo "⚠️ No se pudieron obtener logs del servicio DB"
+    - echo "📋 DB container logs:"
+    - docker compose -f $COMPOSE_FILE logs $DB_SERVICE || echo "⚠️ Could not retrieve DB service logs"
 
 lint:
   stage: lint
   script:
+    - echo "🔍 Running lint with ruff..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e lint
 
 typecheck:
   stage: typecheck
   script:
+    - echo "🔎 Running typecheck with mypy..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e typecheck
 
 test:
   stage: test
   script:
-    - echo "⏳ Esperando que PostgreSQL esté listo..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "until pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER; do sleep 1; done"
-    - echo "🌱 Ejecutando seed de base de datos..."
+    - echo "⏳ Waiting for PostgreSQL to be ready..."
+    - |
+      docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c '
+        for i in {1..30}; do
+          pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER && break
+          echo "⏳ Attempt $i: PostgreSQL not ready yet..."
+          sleep 2
+        done
+      '
+    - echo "🌱 Seeding the database..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE poetry run python deployments/compose/postgres-custom/seed.py
-    - echo "🧪 Ejecutando tests..."
+    - echo "🧪 Running tests with pytest..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e test
 
 build:
   stage: build
   script:
-    - echo "📦 Ejecutando build..."
+    - echo "📦 Building the package with poetry..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e build
   artifacts:
     paths:
