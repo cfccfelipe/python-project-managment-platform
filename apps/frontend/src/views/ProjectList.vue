@@ -69,13 +69,18 @@
 </template>
 
 <script setup>
-import { reactive, computed, onMounted } from 'vue'
+import { reactive, computed, onMounted, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '../store/auth'
 import { useProjectStore } from '../store/project'
 import { useReferenceStore } from '../store/reference'
 import ProjectCard from '../components/ProjectCard.vue'
 
+const auth = useAuthStore()
 const projectStore = useProjectStore()
 const reference = useReferenceStore()
+
+const { token, user, sessionReady } = storeToRefs(auth)
 
 const filters = reactive({
   phase: '',
@@ -83,15 +88,33 @@ const filters = reactive({
   priority: '',
 })
 
-const refresh = () => {
-  projectStore.fetchAll()
-}
-
+// ✅ Rehidrata si el token existe pero el usuario no está cargado
 onMounted(() => {
-  reference.fetchAll()
-  refresh()
+  if (token.value && !user.value) {
+    auth.fetchUser()
+  }
 })
 
+// ✅ Carga segura solo cuando la sesión esté lista y el token está disponible
+const refresh = () => {
+  const rawToken = localStorage.getItem('token') || token.value
+  if (sessionReady.value && rawToken) {
+    console.log('🔐 Token activo en refresh:', rawToken)
+    reference.fetchAll()
+    projectStore.fetchAll()
+  } else {
+    console.warn('⚠️ refresh bloqueado — sesiónReady:', sessionReady.value, 'token:', rawToken)
+  }
+}
+
+// ✅ Observa sesión lista para cargar datos protegidos
+watch(sessionReady, (ready) => {
+  if (ready && token.value) {
+    refresh()
+  }
+}, { immediate: true })
+
+// ✅ Computa proyectos filtrados
 const filteredProjects = computed(() => {
   return projectStore.projects.filter(p => {
     const matchPhase = !filters.phase || p.phase_id === filters.phase
@@ -100,6 +123,9 @@ const filteredProjects = computed(() => {
     return matchPhase && matchLicense && matchPriority
   })
 })
+
+// ✅ Exponer refresh si se usa en el template
+defineExpose({ refresh })
 </script>
 
 <style scoped>

@@ -3,7 +3,7 @@ import { reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
 import { useReferenceStore } from '../store/reference'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 
 const route = useRoute()
 const router = useRouter()
@@ -24,14 +24,10 @@ const form = reactive({
 onMounted(async () => {
   reference.fetchAll()
   try {
-    const res = await axios.get(`/project/${route.params.id}/info`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
-    })
+    const res = await api.get(`/project/${route.params.id}/info`)
     Object.assign(form, res.data)
   } catch (err) {
-    console.error('Failed to load project:', err.response?.data || err.message)
+    console.error('❌ Failed to load project:', err.response?.data || err.message)
     alert('Error loading project.')
   }
 })
@@ -45,16 +41,12 @@ const submit = async () => {
   if (!payload.image_url) payload.image_url = null
 
   try {
-    await axios.put(`/project/${route.params.id}/info`, payload, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
-    })
-    alert('Project updated!')
+    await api.put(`/project/${route.params.id}/info`, payload)
+    alert('✅ Project updated!')
     router.push('/dashboard')
   } catch (err) {
-    console.error('Update failed:', err.response?.data || err.message)
-    alert('Failed to update project.')
+    console.error('❌ Update failed:', err.response?.data || err.message)
+    alert(err.response?.data?.detail || 'Failed to update project.')
   }
 }
 </script>

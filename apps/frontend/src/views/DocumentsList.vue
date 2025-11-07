@@ -97,7 +97,7 @@
 <script setup>
 import { reactive, computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 import { useAuthStore } from '../store/auth'
 import { useReferenceStore } from '../store/reference'
 import DocumentCard from '../components/DocumentCard.vue'
@@ -124,19 +124,14 @@ onMounted(async () => {
       return
     }
 
-    const res = await axios.get(`/project/${projectId}/documents`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
-    })
-
+    const res = await api.get(`/project/${projectId}/documents`)
     documents.value = Array.isArray(res.data.documents)
       ? res.data.documents
       : Array.isArray(res.data)
         ? res.data
         : []
   } catch (err) {
-    console.error('❌ Failed to load documents:', err)
+    console.error('❌ Failed to load documents:', err.response?.data || err.message)
     documents.value = []
   }
 })

@@ -8,7 +8,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
 
@@ -24,15 +24,27 @@ const login = async () => {
     error.value = 'Email y contraseña son obligatorios'
     return
   }
+
   try {
     await auth.login(email.value, password.value)
-    router.push('/dashboard') //
+    console.log('✅ Login exitoso, token:', auth.token)
   } catch (err) {
     error.value = err.response?.data?.detail || 'Credenciales inválidas o error de conexión'
-    console.error('Login error:', err.response?.data)
+    console.error('❌ Login error:', err.response?.data || err.message)
   }
 }
+
+// ✅ Redirige solo cuando la sesión esté lista
+watch(
+  () => auth.sessionReady,
+  (ready) => {
+    if (ready) {
+      router.push('/dashboard')
+    }
+  }
+)
 </script>
+
 
 <style scoped>
 .login-form {

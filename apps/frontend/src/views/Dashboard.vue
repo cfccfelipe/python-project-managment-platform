@@ -33,7 +33,7 @@
 </template>
 
 <script setup>
-import { onMounted, computed } from 'vue'
+import { watch, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
 import { useProjectStore } from '../store/project'
@@ -45,21 +45,38 @@ const projectStore = useProjectStore()
 const reference = useReferenceStore()
 const router = useRouter()
 
+// ✅ Carga segura solo cuando la sesión esté lista
 const refresh = () => {
-  projectStore.fetchAll()
+  if (auth.sessionReady) {
+    reference.fetchAll()
+    projectStore.fetchAll()
+  }
 }
 
+// ✅ Rehidrata si el token existe pero el usuario no está cargado
 onMounted(() => {
-  reference.fetchAll()
-  refresh()
+  if (auth.token && !auth.user) {
+    auth.fetchUser()
+  }
 })
+
+// ✅ Observa sesión lista para cargar datos protegidos
+watch(
+  () => auth.sessionReady,
+  (ready) => {
+    if (ready) {
+      refresh()
+    }
+  },
+  { immediate: true }
+)
 
 const logout = async () => {
   await auth.logout()
   router.push('/')
 }
 
-// ✅ Define custom priority order
+// ✅ Define orden de prioridad
 const priorityWeights = {
   High: 1,
   Medium: 2,
@@ -67,7 +84,7 @@ const priorityWeights = {
   Other: 4,
 }
 
-// ✅ Compute top 3 projects by priority
+// ✅ Computa top 3 proyectos por prioridad
 const topProjects = computed(() => {
   const getPriorityName = id =>
     reference.priorities.find(p => p.priority_id === id)?.priority_name || 'Other'

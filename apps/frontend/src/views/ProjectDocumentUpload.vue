@@ -73,7 +73,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
 import { useReferenceStore } from '../store/reference'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 
 const route = useRoute()
 const router = useRouter()
@@ -120,9 +120,9 @@ async function submitDocument() {
   formData.append('custom_properties', JSON.stringify({ source: 'upload' }))
 
   try {
-    const res = await axios.post(`/project/${projectId}/documents`, formData, {
+    const res = await api.post(`/project/${projectId}/documents`, formData, {
       headers: {
-        Authorization: `Bearer ${auth.token}`,
+        'Content-Type': 'multipart/form-data',
       },
     })
 
@@ -136,9 +136,11 @@ async function submitDocument() {
       err.response?.data?.detail ||
       err.message ||
       'Upload failed due to an unknown error.'
+    console.error('❌ Error al subir documento:', err.response?.data || err.message)
   }
 }
 </script>
+
 
 <style scoped>
 .page {

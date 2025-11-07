@@ -31,8 +31,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useAuthStore } from '../store/auth'
-import axios from 'axios'
+import api from '../axios'
 
 const props = defineProps({
   project: Object,
@@ -42,15 +41,10 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['deleted'])
-const auth = useAuthStore()
 
 const deleteProject = async () => {
   try {
-    await axios.delete(`/project/${props.project.project_id}`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
-    })
+    await api.delete(`/project/${props.project.project_id}`)
     emit('deleted')
   } catch (err) {
     console.error('Delete failed:', err.response?.data || err.message)

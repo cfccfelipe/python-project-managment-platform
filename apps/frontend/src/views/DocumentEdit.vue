@@ -60,7 +60,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
 import { useReferenceStore } from '../store/reference'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 
 const route = useRoute()
 const router = useRouter()
@@ -84,10 +84,14 @@ function handleFile(e) {
   const selected = e.target.files[0]
   if (!selected) return
 
+  if (!selected.type.startsWith('application/') && !selected.type.startsWith('image/')) {
+    error.value = 'Unsupported file type.'
+    return
+  }
+
   file.value = selected
   filename.value = selected.name
 
-  // Solo establecer description si está vacía
   if (!description.value) {
     description.value = selected.name
   }
@@ -99,12 +103,7 @@ onMounted(async () => {
       await reference.fetchAll()
     }
 
-    const res = await axios.get(`/project/${projectId}/documents`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
-    })
-
+    const res = await api.get(`/project/${projectId}/documents`)
     const docList = Array.isArray(res.data.documents) ? res.data.documents : res.data
     const doc = docList.find(d => d.document_id === documentId)
 
@@ -135,15 +134,20 @@ async function submitUpdate() {
     }
 
     const formData = new FormData()
-    if (file.value) formData.append('file', file.value)
+    if (file.value) {
+      formData.append('file', file.value)
+    } else {
+      formData.append('file', new Blob([], { type: 'application/octet-stream' }), '')
+    }
+
     formData.append('filename', filename.value)
     formData.append('description', description.value ?? '')
     formData.append('phase_id', phase_id.value ?? '')
     formData.append('priority_id', priority_id.value ?? '')
 
-    const res = await axios.put(`/document/${documentId}`, formData, {
+    const res = await api.put(`/document/${documentId}`, formData, {
       headers: {
-        Authorization: `Bearer ${auth.token}`,
+        'Content-Type': 'multipart/form-data',
       },
     })
 
@@ -165,11 +169,6 @@ async function submitUpdate() {
   max-width: 640px;
   margin: 2rem auto;
   padding: 1rem;
-}
-.filename {
-  font-weight: normal;
-  font-size: 1rem;
-  color: #444;
 }
 .filename-preview {
   font-size: 0.9rem;

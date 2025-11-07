@@ -3,7 +3,10 @@
 # ===========================
 
 .PHONY: setup hooks dev up down build lint fmt typecheck test migrate seed
-
+ENV_FILE := .env
+COMPOSE_FILE := deployments/compose/docker-compose.yml
+include $(ENV_FILE)
+export
 # ---------------------------
 # 🔧 Setup & Environment
 # ---------------------------
@@ -16,43 +19,49 @@ precommit: ## Install pre-commit hooks
 	@poetry run pytest
 
 # ---------------------------
-# 🚀 Development
+# 🚀 CI/CD
 # ---------------------------
+clean:
+	@echo "🧹 Limpiando cachés locales..."
+	@rm -rf __pycache__ */__pycache__ .pytest_cache .mypy_cache .coverage htmlcov
+	@find . -name '*.pyc' -delete
+
+build:
+	@echo "🧨 Reset completo de la pila..."
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) down -v --remove-orphans
+	@make clean
+	@docker volume rm projectpulse_pgdata || true
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) build
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) up -d
+	@echo "⏳ Esperando que la base de datos esté lista..."
+	@sleep 5
+	@make seed
+
 back: ## Run API locally with uvicorn
 	@poetry run uvicorn apps.api.v1.main:app --reload --host 0.0.0.0 --port 8000
 
 front: ## Run Frontend locally
 	@cd apps/frontend && npm run dev
 
-terraform: ## Up AWS services
-	@cd deployments/terraform && terraform init
-	@cd deployments/terraform && terraform apply
-	@cd deployments/terraform && terraform plan -var="bucket_name=my-agent-storage"
-	@cd deployments/terraform && terraform apply -var="bucket_name=my-agent-storage"
-clean: ## Clean up all resources
-	@cd deployments/terraform && terraform destroy
+db-up: ## Start stack with Docker Compose
+	@echo "🔧 Rebuilding and starting Database after fail..."
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) up -d db
 
-up: ## Start stack with Docker Compose
-	@docker compose -f deployments/compose/docker-compose.yml up -d
-	@export $(grep -v '^#' .env | xargs)
-down: ## Stop stack
-	@docker compose -f deployments/compose/docker-compose.yml down
+db-down: ## Stop stack
+	@echo "🧹 Stopping Docker stack..."
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) down -d db
 
-build: ## Build Docker image for API
-	@docker build -f deployments/docker/api.Dockerfile -t projectpulse-api .
+api-up:
+	@echo "🔧 Rebuilding and starting API after fail..."
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) up --build -d api
 
-# ---------------------------
-# 🧹 Code Quality
-# ---------------------------
-lint: ## Run Ruff in lint mode
-	@poetry run ruff check .
+api-down:
+	@echo "🛑 Deteniendo y eliminando solo el contenedor de API..."
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) stop api
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) rm -f api
 
-fmt: ## Auto-format code with Ruff
-	@poetry run ruff check . --fix
-	@poetry run ruff format .
-
-typecheck: ## Run Mypy type checks
-	@poetry run mypy apps core infra
+down:
+	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) down -v --remove-orphans
 
 # ---------------------------
 # 🧪 Testing
@@ -66,5 +75,44 @@ test:
 migrate: ## Run Alembic migrations
 	@poetry run alembic upgrade head
 
-seed: ## Seed DB with sample data
-	@poetry run python scripts/seed.py
+db: ## CLI Access to the db
+	@echo "🧠 Connecting to PostgreSQL container..."
+	@docker exec -it projectpulse_db psql -U $$(grep DB_USER $(ENV_FILE) | cut -d '=' -f2) -d $$(grep DB_NAME $(ENV_FILE) | cut -d '=' -f2)
+
+seed: ## Apply schema and populate DB with test data
+	@echo "🌱 Seeding database from host using Poetry..."
+	@poetry run python deployments/compose/postgres-custom/seed.py
+
+# ---------------------------
+# 🗄️ Terraform
+# ---------------------------
+terraform-init:
+	@cd deployments/terraform && terraform init
+
+terraform-plan:
+	@cd deployments/terraform && terraform plan -var="aws_region=$(AWS_REGION)" -var="bucket_name=$(AWS_BUCKET_NAME)" -var="environment=$(ENVIRONMENT)"
+
+terraform-apply:
+	@cd deployments/terraform && terraform apply -auto-approve -var="aws_region=$(AWS_REGION)" -var="bucket_name=$(AWS_BUCKET_NAME)" -var="environment=$(ENVIRONMENT)"
+
+terraform-destroy: ## 🧹 Clean up all resources
+	@if [ -z "$(AWS_BUCKET_NAME)" ]; then echo "❌ AWS_BUCKET_NAME is not set"; exit 1; fi
+	@echo "🔍 Checking bucket: $(AWS_BUCKET_NAME)"
+	@aws s3api head-bucket --bucket $(AWS_BUCKET_NAME) 2>/dev/null || echo "⚠️ Bucket does not exist or is inaccessible"
+	@echo "🧹 Removing all objects from bucket: $(AWS_BUCKET_NAME)"
+	@aws s3 rm s3://$(AWS_BUCKET_NAME) --recursive || echo "⚠️ Could not delete objects (bucket may not exist)"
+	@echo "💣 Destroying Terraform infrastructure"
+	@cd deployments/terraform && terraform destroy -auto-approve -var="aws_region=$(AWS_REGION)" -var="bucket_name=$(AWS_BUCKET_NAME)" -var="environment=$(ENVIRONMENT)"
+
+
+lambda-zip:
+	@rm -f deployments/terraform/lambda/image_processor.zip
+	@cd deployments/terraform/lambda && zip image_processor.zip lambda_function.py
+
+
+
+
+
+
+
+

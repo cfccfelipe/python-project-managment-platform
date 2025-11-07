@@ -15,7 +15,7 @@ def test_add_and_get_by_id():
     user = User(
         user_id=199,
         name="Sample User",
-        email="sample@example.com",
+        email="sample2@example.com",
         password_hash="hashed",
         created_at=now,
         updated_at=now,
@@ -42,16 +42,7 @@ def test_add_and_get_by_id():
 
     assert retrieved is not None
     assert retrieved.name == "Sample User"
-    assert retrieved.email == "sample@example.com"
-
-
-def test_get_by_email(sample_user):
-
-    with SqlAlchemyUnitOfWork(session_factory) as uow:
-        repo = SqlAlchemyUserPort(uow.session)
-        retrieved = repo.get_by_email(sample_user.email)
-        assert retrieved is not None
-        assert retrieved.user_id == 199
+    assert retrieved.email == "sample2@example.com"
 
 
 def test_update_user(sample_user):

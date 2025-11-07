@@ -29,7 +29,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 
 const route = useRoute()
 const router = useRouter()
@@ -42,15 +42,15 @@ const error = ref(null)
 const submitInvite = async () => {
   error.value = null
   try {
-    await axios.post(
-      `/project/${route.params.id}/invite`,
-      { user_id: Number(userId.value), role: role.value },
-      { headers: { Authorization: `Bearer ${auth.token}` } }
-    )
-    // ✅ Redirect after success
+    await api.post(`/project/${route.params.id}/invite`, {
+      user_id: Number(userId.value),
+      role: role.value,
+    })
+
     router.push({ name: 'project-detail', params: { id: route.params.id } })
   } catch (err) {
     error.value = err.response?.data?.detail || 'Failed to send invitation.'
+    console.error('❌ Error al invitar:', err.response?.data || err.message)
   }
 }
 
@@ -58,6 +58,7 @@ const goBack = () => {
   router.push({ name: 'project-detail', params: { id: route.params.id } })
 }
 </script>
+
 
 <style>
 .page-title {

@@ -11,8 +11,8 @@
 
 <script setup>
 import { ref } from 'vue'
-import axios from 'axios'
 import { useRouter } from 'vue-router'
+import api from '../axios' // ✅ instancia con interceptor
 
 const name = ref('')
 const email = ref('')
@@ -26,16 +26,18 @@ const register = async () => {
     error.value = 'Todos los campos son obligatorios'
     return
   }
+
   try {
-    await axios.post('/auth/register', {
+    await api.post('/auth/register', {
       name: name.value,
       email: email.value,
       password: password.value,
     })
+
     router.push('/login')
   } catch (err) {
-    error.value = err.response?.data?.detail || 'Error Unknown'
-    console.error('Fail:', err.response?.data)
+    error.value = err.response?.data?.detail || 'Error desconocido'
+    console.error('❌ Registro fallido:', err.response?.data || err.message)
   }
 }
 </script>

@@ -26,7 +26,7 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../store/auth'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 
 const props = defineProps({
   document: Object,
@@ -52,10 +52,7 @@ function formatDate(dateStr) {
 
 async function downloadDocument() {
   try {
-    const res = await axios.get(`/document/${props.document.document_id}`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
+    const res = await api.get(`/document/${props.document.document_id}`, {
       responseType: 'blob',
     })
 
@@ -67,7 +64,7 @@ async function downloadDocument() {
     URL.revokeObjectURL(link.href)
   } catch (err) {
     console.error('❌ Failed to download document:', err.response?.data || err.message)
-    alert('Failed to download document.')
+    alert(err.response?.data?.detail || 'Failed to download document.')
   }
 }
 
@@ -80,11 +77,7 @@ async function deleteDocument() {
   if (!confirmDelete) return
 
   try {
-    await axios.delete(`/document/${props.document.document_id}`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
-    })
+    await api.delete(`/document/${props.document.document_id}`)
     emit('deleted', props.document.document_id)
   } catch (err) {
     console.error('❌ Failed to delete document:', err.response?.data || err.message)
@@ -92,6 +85,7 @@ async function deleteDocument() {
   }
 }
 </script>
+
 
 <style scoped>
 .card {

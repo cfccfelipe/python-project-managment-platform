@@ -18,12 +18,11 @@
     </p>
 
 </template>
-
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '../store/auth'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 
 const props = defineProps({
   documents: {
@@ -42,10 +41,7 @@ const visibleDocuments = computed(() =>
 
 async function downloadDocument(doc) {
   try {
-    const res = await axios.get(`/document/${doc.document_id}`, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
+    const res = await api.get(`/document/${doc.document_id}`, {
       responseType: 'blob',
     })
 
@@ -56,11 +52,12 @@ async function downloadDocument(doc) {
     link.click()
     URL.revokeObjectURL(link.href)
   } catch (err) {
-    console.error('❌ Failed to download document:', err)
-    alert('Failed to download document.')
+    console.error('❌ Failed to download document:', err.response?.data || err.message)
+    alert(err.response?.data?.detail || 'Failed to download document.')
   }
 }
 </script>
+
 
 <style scoped>
 .section {

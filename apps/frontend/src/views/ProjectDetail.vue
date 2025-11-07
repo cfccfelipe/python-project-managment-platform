@@ -123,7 +123,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 import ProjectDocumentsPreview from '../components/ProjectDocumentsPreview.vue'
 
 const route = useRoute()
@@ -139,9 +139,7 @@ const error = ref(null)
 
 onMounted(async () => {
   try {
-    const res = await axios.get(`/project/${route.params.id}/info`, {
-      headers: { Authorization: `Bearer ${auth.token}` },
-    })
+    const res = await api.get(`/project/${route.params.id}/info`)
     project.value = res.data
 
     const p = project.value
@@ -153,17 +151,14 @@ onMounted(async () => {
     p.tech_stack = Array.isArray(p.tech_stack) ? p.tech_stack : []
     p.features = Array.isArray(p.features) ? p.features : []
 
-    const docsRes = await axios.get(`/project/${route.params.id}/documents`, {
-      headers: { Authorization: `Bearer ${auth.token}` },
-    })
+    const docsRes = await api.get(`/project/${route.params.id}/documents`)
     documents.value = docsRes.data.documents || []
 
-    const collabRes = await axios.get(`/project/${route.params.id}/collaborators`, {
-      headers: { Authorization: `Bearer ${auth.token}` },
-    })
+    const collabRes = await api.get(`/project/${route.params.id}/collaborators`)
     collaborators.value = collabRes.data || []
   } catch (err) {
     error.value = err.response?.data?.detail || 'Failed to load project.'
+    console.error('❌ Error al cargar proyecto:', err.response?.data || err.message)
   } finally {
     loading.value = false
     loadingCollaborators.value = false
@@ -193,6 +188,7 @@ const formatDate = (iso) => {
   return iso ? new Date(iso).toLocaleString() : '—'
 }
 </script>
+
 
 <style scoped>
 .page {

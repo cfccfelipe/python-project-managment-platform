@@ -4,16 +4,22 @@
       <router-link to="/" class="logo">ProjectPulse</router-link>
 
       <nav class="links">
+        <!-- ✅ Mostrar login/register si no hay token, incluso si sessionReady es false -->
         <template v-if="!auth.token">
           <router-link v-if="route.name !== 'login'" to="/login" class="btn">Login</router-link>
           <router-link v-if="route.name !== 'register'" to="/register" class="btn">Register</router-link>
         </template>
 
-        <template v-else>
+        <!-- ✅ Mostrar navegación completa solo si hay token y sessionReady -->
+        <template v-else-if="auth.sessionReady">
           <router-link to="/dashboard" class="btn">Dashboard</router-link>
           <router-link to="/projects" class="btn">Projects</router-link>
+          <router-link to="/reference/create" class="btn">Reference</router-link>
           <button class="btn logout" @click="logout">Log out</button>
         </template>
+
+        <!-- ❌ No mostrar nada si hay token pero sessionReady falló -->
+        <!-- Puedes agregar trazabilidad aquí si lo deseas -->
       </nav>
     </header>
 
@@ -45,9 +51,9 @@
 </template>
 
 <script setup>
-import { useAuthStore } from '../store/auth'
+import { onMounted, watch, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { computed } from 'vue'
+import { useAuthStore } from '../store/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -59,7 +65,26 @@ const logout = async () => {
   await auth.logout()
   router.push('/')
 }
+
+// ✅ Rehidrata sesión si hay token pero no hay usuario cargado
+onMounted(() => {
+  if (auth.token && !auth.user) {
+    auth.fetchUser()
+  }
+})
+
+// ✅ Observa cambios en el token para rehidratar si se asigna después
+watch(
+  () => auth.token,
+  (token) => {
+    if (token && !auth.user) {
+      auth.fetchUser()
+    }
+  },
+  { immediate: true }
+)
 </script>
+
 
 <style scoped>
 .layout {

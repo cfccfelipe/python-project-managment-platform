@@ -22,8 +22,8 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import axios from 'axios'
 import { useRouter } from 'vue-router'
+import api from '../axios' // ✅ instancia con interceptor
 
 const props = defineProps({
   type: String,
@@ -69,13 +69,15 @@ const handleSubmit = async () => {
     })
 
     const endpoint = typeMap[props.type] || props.type
-    await axios.post(`/reference/${endpoint}`, payload)
+    const res = await api.post(`/reference/${endpoint}`, payload)
 
+    console.log('✅ Referencia creada:', res.data)
     successMessage.value = `✅ ${props.type} created successfully`
     emit('success', props.type)
 
     setTimeout(() => router.push('/dashboard'), 1000)
   } catch (err) {
+    console.error('❌ Error al crear referencia:', err.response?.data || err.message)
     errorMessage.value = `❌ Error: ${err.response?.data?.detail || 'Failed to create'}`
     emit('error', errorMessage.value)
   } finally {

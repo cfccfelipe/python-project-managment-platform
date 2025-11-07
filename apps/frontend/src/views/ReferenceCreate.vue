@@ -49,38 +49,21 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import ReferenceForm from '../components/ReferenceForm.vue'
 import { useReferenceStore } from '../store/reference'
+import { useAuthStore } from '../store/auth'
 
 const reference = useReferenceStore()
-onMounted(() => reference.fetchAll())
-
+const auth = useAuthStore()
 const selectedType = ref('')
 
 const referenceTypes = [
-  'phases',
-  'licenses',
-  'priorities',
-  'features',
-  'techstack',
-  'tags',
-  'filetypes',
-  'storageoptions',
-  'accessroles',
+  'phases', 'licenses', 'priorities', 'features', 'techstack',
+  'tags', 'filetypes', 'storageoptions', 'accessroles',
 ]
 
-const typeMap = {
-  phases: 'phases',
-  licenses: 'licenses',
-  priorities: 'priorities',
-  features: 'features',
-  techstack: 'techstack',
-  tags: 'tags',
-  filetypes: 'filetypes',
-  storageoptions: 'storageoptions',
-  accessroles: 'accessroles',
-}
+const typeMap = Object.fromEntries(referenceTypes.map(t => [t, t]))
 
 const fieldMap = {
   phases: [
@@ -91,15 +74,9 @@ const fieldMap = {
     { name: 'license_name', label: 'License Name' },
     { name: 'description', label: 'Description' },
   ],
-  priorities: [
-    { name: 'priority_name', label: 'Priority Name' },
-  ],
-  features: [
-    { name: 'feature', label: 'Feature' },
-  ],
-  techstack: [
-    { name: 'technology', label: 'Technology' },
-  ],
+  priorities: [{ name: 'priority_name', label: 'Priority Name' }],
+  features: [{ name: 'feature', label: 'Feature' }],
+  techstack: [{ name: 'technology', label: 'Technology' }],
   tags: [
     { name: 'tag', label: 'Tag' },
     { name: 'category', label: 'Category' },
@@ -126,12 +103,30 @@ const currentList = computed(() => {
   return key ? reference[key] || [] : []
 })
 
+// ✅ Rehidrata si el token existe pero el usuario no está cargado
+onMounted(() => {
+  if (auth.token && !auth.user) {
+    auth.fetchUser()
+  }
+})
+
+// ✅ Espera sesión lista para cargar referencias
+watch(
+  () => auth.sessionReady,
+  (ready) => {
+    if (ready) {
+      reference.fetchAll()
+    }
+  },
+  { immediate: true }
+)
+
 const handleSuccess = type => {
-  console.log(`Created ${type} successfully`)
+  console.log(`✅ Created ${type} successfully`)
 }
 
 const handleError = message => {
-  console.warn(message)
+  console.warn(`❌ Reference creation failed: ${message}`)
 }
 </script>
 

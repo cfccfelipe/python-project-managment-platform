@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+
+// ✅ Importaciones estáticas para vistas críticas
 import Home from '../views/Home.vue'
 import Login from '../views/Login.vue'
 import Register from '../views/Register.vue'
@@ -19,7 +21,6 @@ const routes = [
     component: Dashboard,
     meta: { requiresAuth: true },
   },
-
   {
     path: '/projects',
     name: 'project-list',
@@ -79,6 +80,12 @@ const routes = [
     name: 'reference-create',
     component: () => import('../views/ReferenceCreate.vue'),
     meta: { requiresAuth: true },
+  },
+  // ✅ Ruta catch-all opcional para 404
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: () => import('../views/NotFound.vue'),
   },
 ]
 

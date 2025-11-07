@@ -1,23 +1,35 @@
-// main.js
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
-import { createPinia } from 'pinia'
 import { useAuthStore } from './store/auth'
+import api from './axios' // ✅ Importa Axios para configurar headers
 
 const app = createApp(App)
 const pinia = createPinia()
+
 app.use(pinia)
 app.use(router)
 
-const auth = useAuthStore()
+const bootstrap = async () => {
+  const auth = useAuthStore()
 
-router.beforeEach((to, from, next) => {
-  if (to.meta.requiresAuth && !auth.token) {
-    next('/login')
-  } else {
-    next()
+  // ✅ Sincroniza token en Axios antes de llamar fetchUser
+  if (auth.token && !auth.user) {
+    api.defaults.headers.common.Authorization = `Bearer ${auth.token}`
+    await auth.fetchUser()
   }
-})
 
-app.mount('#app')
+  // ✅ Protege rutas que requieren autenticación
+  router.beforeEach((to, from, next) => {
+    if (to.meta.requiresAuth && !auth.token) {
+      next({ name: 'login' })
+    } else {
+      next()
+    }
+  })
+
+  app.mount('#app')
+}
+
+bootstrap()

@@ -114,7 +114,7 @@ import { reactive, onMounted, computed } from 'vue'
 import { useReferenceStore } from '../store/reference'
 import { useAuthStore } from '../store/auth'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+import api from '../axios' // ✅ instancia con interceptor
 
 const reference = useReferenceStore()
 const auth = useAuthStore()
@@ -175,16 +175,13 @@ const submit = async () => {
   }
 
   try {
-    await axios.post('/projects', payload, {
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-      },
-    })
+    const res = await api.post('/projects', payload)
+    console.log('✅ Proyecto creado:', res.data)
     alert('Project created!')
     router.push('/dashboard')
   } catch (err) {
-    console.error('Error creating project:', err.response?.data || err.message)
-    alert('Failed to create project.')
+    console.error('❌ Error al crear proyecto:', err.response?.data || err.message)
+    alert(err.response?.data?.detail || 'Failed to create project.')
   }
 }
 </script>

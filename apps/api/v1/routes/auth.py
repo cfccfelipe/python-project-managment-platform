@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from apps.api.v1.dependencies import get_current_user
 from apps.api.v1.schemas.user import (
     LoginRequest,
     LogoutRequest,
@@ -52,6 +53,14 @@ def register_user(
             status_code=400,
             content={"detail": str(e), "code": "EMAIL_ALREADY_REGISTERED"},
         )
+
+
+@router.get("/me", response_model=UserResponse)
+def get_me(
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
+) -> UserResponse:
+    """Return current authenticated user."""
+    return current_user
 
 
 @router.post("/login", response_model=TokenResponse)
