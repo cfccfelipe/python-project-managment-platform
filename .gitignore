@@ -11,7 +11,7 @@ build/
 
 # Virtualenv / Poetry
 .venv/
-poetry.lock
+
 
 # IDEs / Editors
 .vscode/
