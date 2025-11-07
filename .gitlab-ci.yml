@@ -16,6 +16,17 @@ variables:
   DB_PASSWORD: test_pass
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_TLS_CERTDIR: ""
+  POETRY_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pypoetry"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .cache/pypoetry
+    - .tox
+    - apps/**/__pycache__/
+    - core/**/__pycache__/
+    - infra/**/__pycache__/
+    - dist/
 
 default:
   image: docker:24.0.5
