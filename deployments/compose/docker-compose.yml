@@ -29,6 +29,7 @@ services:
     build:
       context: ../../
       dockerfile: deployments/compose/api/Dockerfile
+
     container_name: projectpulse_api
     env_file:
       - ../../.env

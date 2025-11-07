@@ -14,7 +14,8 @@ ENV PATH="/root/.local/bin:$PATH"
 RUN poetry config virtualenvs.create false
 
 # Copia archivos de dependencias
-COPY ../../pyproject.toml ../../poetry.lock ./
+COPY pyproject.toml poetry.lock ./
+
 
 # Instala dependencias (incluye uvicorn)
 RUN poetry install --no-root --no-interaction --no-ansi
