@@ -7,22 +7,17 @@ services:
     env_file:
       - ../../.env
     environment:
-      PGPORT: 5432
+      PGPORT: ${DB_PORT}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     ports:
-      - "5432:5432"  # ejemplo: 5432:5432
+      - "${DB_PORT}:${DB_PORT}"  # ejemplo: 5432:5432
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
       - app-network
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d ${DB_NAME} -U ${DB_USER}"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
 
   api:
     build:
@@ -65,12 +60,6 @@ services:
     restart: unless-stopped
     depends_on:
       - api
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5173/index.html"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
 volumes:
   pgdata:
 
