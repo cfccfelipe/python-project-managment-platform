@@ -27,8 +27,8 @@ app: FastAPI = FastAPI(
     title="Project Management Platform API",
     version="1.0.0",
     description="API de autenticación con FastAPI, SQLAlchemy y JWT",
-    docs_url="/docs" if show_docs else None,
-    redoc_url="/redoc" if show_docs else None,
+    docs_url="/docs",
+    redoc_url="/redoc",
 )
 
 
