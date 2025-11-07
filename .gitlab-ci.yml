@@ -22,15 +22,7 @@ default:
   services:
     - docker:24.0.5-dind
   before_script:
-    - apk add --no-cache docker-compose curl
-    - echo "🔧 Creating .env file for Compose..."
-    - |
-      cat <<EOF > .env
-      DB_PORT=$DB_PORT
-      DB_USER=$DB_USER
-      DB_PASSWORD=$DB_PASSWORD
-      DB_NAME=$DB_NAME
-      EOF
+    - apk add --no-cache docker-cli docker-compose curl
     - echo "🐳 Starting Docker Compose stack..."
     - docker compose -f $COMPOSE_FILE version
     - docker compose -f $COMPOSE_FILE up -d --wait
