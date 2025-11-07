@@ -27,8 +27,8 @@ htmlcov/
 # Docker
 *.pid
 *.seed
-.env
-.env.*
+# .env
+# .env.*
 
 # Database
 *.db
