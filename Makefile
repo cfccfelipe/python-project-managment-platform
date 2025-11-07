@@ -29,7 +29,6 @@ clean:
 build:
 	@echo "🧨 Reset completo de la pila..."
 	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) down -v --remove-orphans
-	@make clean
 	@docker volume rm projectpulse_pgdata || true
 	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) build
 	@docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) up -d

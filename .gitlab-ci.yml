@@ -60,17 +60,7 @@ typecheck:
 test:
   stage: test
   script:
-    - echo "⏳ Waiting for PostgreSQL to be ready..."
-    - |
-      for i in {1..30}; do
-        docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER && break
-        echo "⏳ Attempt $i: PostgreSQL not ready yet..."
-        sleep 2
-      done
-    - echo "🌱 Seeding the database..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE poetry run python deployments/compose/postgres-custom/seed.py
-    - echo "🧪 Running tests with pytest..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e test
+  - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e test
 
 build:
   stage: build

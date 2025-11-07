@@ -7,6 +7,7 @@ services:
     env_file:
       - ../../.env
     environment:
+      PGPORT: ${DB_PORT}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
@@ -18,15 +19,10 @@ services:
       - app-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d ${DB_NAME} -U ${DB_USER} || (echo '🔴 pg_isready failed'; exit 1)"]
+      test: ["CMD-SHELL", "pg_isready -d ${DB_NAME} -U ${DB_USER}"]
       interval: 5s
       timeout: 3s
       retries: 5
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
 
   api:
     build:
@@ -81,3 +77,4 @@ volumes:
 networks:
   app-network:
     driver: bridge
+
