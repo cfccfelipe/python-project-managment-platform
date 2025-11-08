@@ -4,7 +4,7 @@
 It enables users to create, update, share, and audit project profiles with secure access control, file attachments, and automated workflows.
 
 ---
-
+For local change seed and .env host for "localhost" and for ci use "db"
 ## 🌟 Key Features
 
 - 🔐 **Secure JWT Authentication** with role-based access (Owner vs Participant)
