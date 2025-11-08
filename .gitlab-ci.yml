@@ -86,23 +86,23 @@ ci-check:
       "
     - echo "🌱 Running seed script..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
-        export PYTHONPATH=/app
-        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        export PYTHONPATH=/app && \
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME} && \
         poetry run python deployments/compose/postgres-custom/seed.py
       "
     - echo "🔍 Running lint..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
-        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME} && \
         tox -e lint
       "
     - echo "🔎 Running typecheck..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
-        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME} && \
         tox -e typecheck
       "
     - echo "🧪 Running tests..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
-        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME} && \
         tox -e test
       "
 
@@ -111,7 +111,7 @@ build:
   script:
     - echo "📦 Building the package..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
-        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME} && \
         tox -e build
       "
   artifacts:
