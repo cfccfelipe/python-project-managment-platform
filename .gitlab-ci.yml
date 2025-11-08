@@ -19,9 +19,9 @@ variables:
   # 🗄️ Database (PostgreSQL)
   DB_HOST: db
   DB_PORT: 5432
-  DB_NAME: test_db
-  DB_USER: test_user
-  DB_PASSWORD: test_pass
+  DB_NAME: projectpulse
+  DB_USER: nobody
+  DB_PASSWORD: secure123
   DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
   # ☁️ AWS (S3, Lambda, etc.)
@@ -85,7 +85,10 @@ ci-check:
         done
       "
     - echo "🌱 Running seed script..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL poetry run python deployments/compose/postgres-custom/seed.py
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE sh -c "
+        export PYTHONPATH=/app && \
+        env DATABASE_URL=$DATABASE_URL poetry run python deployments/compose/postgres-custom/seed.py
+      "
     - echo "🔍 Running lint..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e lint
     - echo "🔎 Running typecheck..."
