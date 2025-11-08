@@ -49,3 +49,4 @@ build/
 # Tests
 .pytest_cache/
 .cache/
+.env
