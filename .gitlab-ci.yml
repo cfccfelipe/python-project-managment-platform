@@ -1,5 +1,9 @@
 image: docker:24.0.5
 
+stages:
+  - test
+  - build
+
 services:
   - name: docker:24.0.5-dind
     command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
@@ -11,11 +15,7 @@ variables:
   COMPOSE_FILE: deployments/compose/docker-compose.yml
   PYTHON_SERVICE: api
   DB_SERVICE: db
-  DB_PORT: 5432
-  DB_NAME: projectpulse
-  DB_USER: nobody
-  DB_PASSWORD: secure123
-  DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@${DB_SERVICE}:${DB_PORT}/${DB_NAME}"
+  DATABASE_URL: "postgresql://nobody:secure123@db:5432/projectpulse"
 
 before_script:
   - apk add --no-cache docker-cli docker-compose curl
@@ -27,7 +27,7 @@ before_script:
   - echo "⏳ Waiting for PostgreSQL to be ready..."
   - |
     for i in {1..45}; do
-      docker compose exec -T $DB_SERVICE pg_isready -U $DB_USER && break
+      docker compose exec -T $DB_SERVICE pg_isready -U nobody && break
       echo "⏳ Attempt $i: PostgreSQL not ready yet..."
       sleep 2
     done
@@ -36,19 +36,19 @@ test:
   stage: test
   script:
     - echo "🌱 Running seed script..."
-    - docker compose exec -T $PYTHON_SERVICE bash -c "
-        export PYTHONPATH=/app && \
-        export DATABASE_URL=$DATABASE_URL && \
-        poetry run python deployments/compose/postgres-custom/seed.py
-      "
-    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e lint"
-    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e typecheck"
-    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e test"
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export PYTHONPATH=/app; export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; poetry run python deployments/compose/postgres-custom/seed.py"
+    - echo "🔍 Lint..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e lint"
+    - echo "🔎 Typecheck..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e typecheck"
+    - echo "🧪 Tests..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e test"
 
 build:
   stage: build
   script:
-    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e build"
+    - echo "📦 Build..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e build"
   artifacts:
     paths:
       - dist/
