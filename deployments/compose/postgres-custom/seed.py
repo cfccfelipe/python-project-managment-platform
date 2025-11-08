@@ -18,13 +18,13 @@ fake = Faker(["en_US"])
 def get_connection():
     return psycopg2.connect(
         dbname=settings.db.db_name, user=settings.db.db_user,
-        password=settings.db.db_password, host="localhost", port= settings.db.db_port
+        password=settings.db.db_password, host="db", port= settings.db.db_port
     )
 
 def test_connection():
     try:
         conn = get_connection()
-        print(f"✅ Connected to {"localhost"}:{settings.db.db_port}")
+        print(f"✅ Connected to {"db"}:{settings.db.db_port}")
         conn.close()
     except Exception as e:
         raise RuntimeError(f"❌ Connection failed: {e}")
