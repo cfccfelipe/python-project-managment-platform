@@ -1,0 +1,67 @@
+services:
+  db:
+    build:
+      context: ./postgres-custom/
+      dockerfile: Dockerfile
+    container_name: projectpulse_db
+    env_file:
+      - ../../.env
+    environment:
+      PGPORT: ${DB_PORT}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:${DB_PORT}"  # ejemplo: 5432:5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../../
+      dockerfile: deployments/compose/api/Dockerfile
+    container_name: projectpulse_api
+    env_file:
+      - ../../.env
+    environment:
+      DB_HOST: db
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8000:8000"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+
+  frontend:
+    build:
+      context: ../../
+      dockerfile: deployments/compose/frontend/Dockerfile
+    container_name: projectpulse_frontend
+    env_file:
+      - ../../.env
+    environment:
+      VITE_API_BASE: http://localhost:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../../apps/frontend:/app
+      - /app/node_modules
+    networks:
+      - app-network
+    restart: unless-stopped
+    depends_on:
+      - api
+volumes:
+  pgdata:
+
+networks:
+  app-network:
+    driver: bridge
+

@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtualenv / Poetry
+.venv/
+
+
+# IDEs / Editors
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+logs/
+coverage/
+htmlcov/
+
+# Docker
+*.pid
+*.seed
+# .env
+# .env.*
+
+# Database
+*.db
+*.sqlite3
+pgdata/
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Node / Frontend (si aplica)
+node_modules/
+dist/
+build/
+
+# Tests
+.pytest_cache/
+.cache/

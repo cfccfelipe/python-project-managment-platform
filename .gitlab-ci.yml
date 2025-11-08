@@ -1,0 +1,57 @@
+image: docker:24.0.5
+
+stages:
+  - test
+  - build
+
+services:
+  - name: docker:24.0.5-dind
+    command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  ENV_FILE: .env
+  COMPOSE_FILE: deployments/compose/docker-compose.yml
+  PYTHON_SERVICE: api
+  DB_SERVICE: db
+  DATABASE_URL: "postgresql://nobody:secure123@db:5432/projectpulse"
+
+before_script:
+  - apk add --no-cache docker-cli docker-compose curl
+  - echo "🐳 Docker daemon info:"
+  - docker info || (echo "❌ Docker daemon not accessible" && exit 1)
+  - echo "🐳 Starting Docker Compose stack..."
+  - docker compose --env-file $ENV_FILE -f $COMPOSE_FILE build
+  - docker compose --env-file $ENV_FILE -f $COMPOSE_FILE up -d
+  - echo "⏳ Waiting for PostgreSQL to be ready..."
+  - |
+    for i in {1..45}; do
+      docker compose exec -T $DB_SERVICE pg_isready -U nobody && break
+      echo "⏳ Attempt $i: PostgreSQL not ready yet..."
+      sleep 2
+    done
+  - echo "📦 Installing Poetry dependencies..."
+  - docker compose exec -T $PYTHON_SERVICE bash -c "pip install poetry && poetry install"
+
+test:
+  stage: test
+  script:
+    - echo "🌱 Running seed script..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export PYTHONPATH=/app; export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; poetry run python deployments/compose/postgres-custom/seed.py"
+    - echo "🔍 Lint..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e lint"
+    - echo "🔎 Typecheck..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e typecheck"
+    - echo "🧪 Tests..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e test"
+
+build:
+  stage: build
+  script:
+    - echo "📦 Build..."
+    - docker compose exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=postgresql://nobody:secure123@db:5432/projectpulse; tox -e build"
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
