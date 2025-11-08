@@ -22,7 +22,6 @@ variables:
   DB_NAME: projectpulse
   DB_USER: nobody
   DB_PASSWORD: secure123
-  DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
   # ☁️ AWS (S3, Lambda, etc.)
   STORAGE_ENV: local
@@ -60,6 +59,8 @@ default:
     - name: docker:24.0.5-dind
       command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
   before_script:
+    - export DATABASE_URL="postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
+    - echo "📡 DATABASE_URL=$DATABASE_URL"
     - apk add --no-cache docker-cli docker-compose curl
     - echo "🐳 Checking Docker daemon access..."
     - docker info || (echo "❌ Docker daemon not accessible" && exit 1)
@@ -76,8 +77,7 @@ ci-check:
   script:
     - echo "⏳ Waiting for PostgreSQL to be ready..."
     - |
-      docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE sh -c "
-        apk add --no-cache postgresql-client
+      docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
         for i in {1..30}; do
           pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER && break
           echo '⏳ Attempt \$i: PostgreSQL not ready yet...'
@@ -85,22 +85,35 @@ ci-check:
         done
       "
     - echo "🌱 Running seed script..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE sh -c "
-        export PYTHONPATH=/app && \
-        env DATABASE_URL=$DATABASE_URL poetry run python deployments/compose/postgres-custom/seed.py
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
+        export PYTHONPATH=/app
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        poetry run python deployments/compose/postgres-custom/seed.py
       "
     - echo "🔍 Running lint..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e lint
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        tox -e lint
+      "
     - echo "🔎 Running typecheck..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e typecheck
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        tox -e typecheck
+      "
     - echo "🧪 Running tests..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e test
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        tox -e test
+      "
 
 build:
   stage: build
   script:
     - echo "📦 Building the package..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e build
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
+        export DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+        tox -e build
+      "
   artifacts:
     paths:
       - dist/
