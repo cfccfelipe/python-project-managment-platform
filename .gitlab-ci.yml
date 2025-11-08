@@ -3,17 +3,45 @@ stages:
   - build
 
 variables:
-  COMPOSE_PROJECT_NAME: projectpulse
-  COMPOSE_FILE: deployments/compose/docker-compose.yml
-  PYTHON_SERVICE: api
-  DB_SERVICE: db
+  # 🌐 Application Settings
+  VITE_API_BASE: http://localhost:8000
+
+  # 🔐 Security / Auth
+  JWT_SECRET: super-secret-key-used-for-signing
+  JWT_ALGORITHM: HS256
+  JWT_EXPIRES_MINUTES: 60
+  REFRESH_TOKEN_EXPIRES_MIN: 10080
+
+  PASSWORD_ALGORITHM: sha256
+  PASSWORD_SALT_ROUNDS: 12
+  PASSWORD_SALT: static-salt-for-sha256
+
+  # 🗄️ Database (PostgreSQL)
   DB_HOST: db
   DB_PORT: 5432
   DB_NAME: test_db
   DB_USER: test_user
   DB_PASSWORD: test_pass
+  DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
+
+  # ☁️ AWS (S3, Lambda, etc.)
+  STORAGE_ENV: local
+  LOCAL_STORAGE_PATH: /tmp/storage
+  AWS_BUCKET_NAME: my-agent-storage
+  AWS_REGION: us-east-1
+  ENVIRONMENT: prod
+  AWS_ACCESS_KEY_ID: x
+  AWS_SECRET_ACCESS_KEY: x
+
+  # 🐳 Docker / Compose
+  COMPOSE_PROJECT_NAME: projectpulse
+  COMPOSE_FILE: deployments/compose/docker-compose.yml
+  PYTHON_SERVICE: api
+  DB_SERVICE: db
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_TLS_CERTDIR: ""
+
+  # 📦 Poetry
   POETRY_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pypoetry"
 
 cache:
@@ -57,17 +85,17 @@ ci-check:
         done
       "
     - echo "🔍 Running lint..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e lint
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e lint
     - echo "🔎 Running typecheck..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e typecheck
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e typecheck
     - echo "🧪 Running tests..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e test
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e test
 
 build:
   stage: build
   script:
     - echo "📦 Building the package..."
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e build
+    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE env DATABASE_URL=$DATABASE_URL tox -e build
   artifacts:
     paths:
       - dist/
