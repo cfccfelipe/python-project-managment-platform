@@ -32,8 +32,8 @@ before_script:
       sleep 2
     done
 
-ci-check:
-  stage: ci-check
+test:
+  stage: test
   script:
     - echo "🌱 Running seed script..."
     - docker compose exec -T $PYTHON_SERVICE bash -c "
