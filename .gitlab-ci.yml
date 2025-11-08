@@ -3,48 +3,53 @@ stages:
   - build
 
 variables:
-  DB_HOST: db
+  DB_HOST: postgres
   DB_PORT: 5432
   DB_NAME: projectpulse
   DB_USER: nobody
   DB_PASSWORD: secure123
-  COMPOSE_FILE: deployments/compose/docker-compose.yml
-  PYTHON_SERVICE: api
+  DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
+  PYTHONPATH: $CI_PROJECT_DIR
+
+services:
+  - name: postgres:15
+    alias: postgres
+    variables:
+      POSTGRES_DB: projectpulse
+      POSTGRES_USER: nobody
+      POSTGRES_PASSWORD: secure123
 
 default:
-  image: docker:24.0.5
-  services:
-    - name: docker:24.0.5-dind
-      command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
-
-before_script:
-  - export DATABASE_URL="postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
-  - docker compose -f $COMPOSE_FILE up -d --wait
+  image: python:3.12
+  before_script:
+    - pip install poetry
+    - poetry install
+    - echo "📡 DATABASE_URL=$DATABASE_URL"
 
 ci-check:
   stage: ci-check
   script:
+    - echo "⏳ Waiting for PostgreSQL to be ready..."
     - |
-      docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
-        for i in {1..30}; do
-          PGPASSWORD=$DB_PASSWORD psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME -c '\q' && break
-          echo '⏳ Attempt \$i: PostgreSQL not ready yet...'
-          sleep 2
-        done
-      "
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "
-        export PYTHONPATH=/app && \
-        export DATABASE_URL=$DATABASE_URL && \
-        poetry run python deployments/compose/postgres-custom/seed.py
-      "
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e lint"
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e typecheck"
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e test"
+      for i in {1..30}; do
+        PGPASSWORD=$DB_PASSWORD psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME -c '\q' && break
+        echo "⏳ Attempt $i: PostgreSQL not ready yet..."
+        sleep 2
+      done
+    - echo "🌱 Running seed script..."
+    - poetry run python deployments/compose/postgres-custom/seed.py
+    - echo "🔍 Running lint..."
+    - poetry run tox -e lint
+    - echo "🔎 Running typecheck..."
+    - poetry run tox -e typecheck
+    - echo "🧪 Running tests..."
+    - poetry run tox -e test
 
 build:
   stage: build
   script:
-    - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE bash -c "export DATABASE_URL=$DATABASE_URL && tox -e build"
+    - echo "📦 Building the package..."
+    - poetry run tox -e build
   artifacts:
     paths:
       - dist/
