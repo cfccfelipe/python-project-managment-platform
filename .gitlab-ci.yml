@@ -31,6 +31,8 @@ before_script:
       echo "⏳ Attempt $i: PostgreSQL not ready yet..."
       sleep 2
     done
+  - echo "📦 Installing Poetry dependencies..."
+  - docker compose exec -T $PYTHON_SERVICE bash -c "pip install poetry && poetry install"
 
 test:
   stage: test
