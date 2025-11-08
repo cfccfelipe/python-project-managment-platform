@@ -1,8 +1,14 @@
 # Python Q4 2025 Project Managment Platform
 
 
+<<<<<<< HEAD
+---
+For local change seed and .env host for "localhost" and for ci use "db"
+## 🌟 Key Features
+=======
 
 ## Getting started
+>>>>>>> origin/main
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
@@ -10,6 +16,44 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ## Add your files
 
+<<<<<<< HEAD
+- **Language**: Python 3.12
+- **Framework**: FastAPI
+- **Database**: PostgreSQL + SQLAlchemy ORM + Alembic
+- **Storage**: AWS S3
+- **Event Processing**: AWS Lambda
+- **Containerization**: Docker & Docker Compose
+- **Infra as Code**: Terraform (AWS ECS/ECR, RDS, S3, IAM)
+- **Validation**: Pydantic v2 - Mypy
+- **Environment**: Poetry for deps, Make for automation, Gitlabs
+
+---
+
+## 🧩 Hexagonal Architecture
+```plaintext
+projectpulse/
+├─ apps/                      # Adapters (FastAPI, workers, frontend)
+│  ├─ api/                    # Routers, schemas, dependencies
+│  └─ frontend/               # Optional UI or Swagger
+├─ core/                      # Domain + application layer
+│  ├─ domain/                 # Entities, value objects
+│  ├─ use_cases/              # Application services
+│  └─ ports/                  # Interfaces for repos/services
+├─ infra/                     # Infrastructure adapters
+│  ├─ db/                     # SQLAlchemy models, repos, migrations
+│  ├─ storage/                # S3 adapter
+│  ├─ auth/                   # JWT, password hashing
+│  └─ config/                 # Settings (Pydantic v2)
+├─ deployments/
+│  ├─ docker/                 # Dockerfiles
+│  ├─ compose/                # docker-compose.yml
+│  └─ terraform/              # AWS infra modules
+├─ tests/                     # Unit/integration tests
+├─ scripts/                   # Utilities (db seed, smoke tests)
+├─ pyproject.toml             # Poetry config
+├─ Makefile                   # Automation targets
+└─ .env.example               # Env vars template
+=======
 - [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
 - [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
 
@@ -18,19 +62,38 @@ cd existing_repo
 git remote add origin https://git.epam.com/felipe_cortes/python-q4-2025-project-managment-platform.git
 git branch -M main
 git push -uf origin main
+>>>>>>> origin/main
 ```
 
 ## Integrate with your tools
 
+<<<<<<< HEAD
+### 1. Clone the repo
+git clone git@git.epam.com:felipe_cortes/python-q4-2025-project-managment-platform.git
+cd python-q4-2025-project-managment-platform
+=======
 - [ ] [Set up project integrations](https://git.epam.com/felipe_cortes/python-q4-2025-project-managment-platform/-/settings/integrations)
+>>>>>>> origin/main
 
 ## Collaborate with your team
 
+<<<<<<< HEAD
+setup       # Install deps
+dev         # Run API locally
+up          # Start stack with Docker Compose
+down        # Stop stack
+lint        # Run linters and type checks
+fmt         # Format code
+test        # Run tests
+migrate     # Run Alembic migrations
+seed        # Seed DB
+=======
 - [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
 - [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
 - [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
 - [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
 - [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+>>>>>>> origin/main
 
 ## Test and Deploy
 
@@ -48,12 +111,28 @@ Use the built-in continuous integration in GitLab.
 
 When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
+<<<<<<< HEAD
+### 👤 Auth
+- POST /auth — Register new user
+- POST /login — Authenticate and receive JWT
+- POST /logout - Revoke tokens
+=======
 ## Suggestions for a good README
+>>>>>>> origin/main
 
 Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
+<<<<<<< HEAD
+### 📄 Documents
+- GET /project/<id>/documents — List project documents
+- POST /project/<>/documents — Upload documents
+- GET /document/<id> — Download document
+- PUT /document/<id> — Update document
+- DELETE /document/<id> — Delete document
+=======
 ## Name
 Choose a self-explaining name for your project.
+>>>>>>> origin/main
 
 ## Description
 Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.

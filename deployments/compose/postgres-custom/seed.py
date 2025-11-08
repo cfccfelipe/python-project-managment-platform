@@ -24,7 +24,8 @@ def get_connection():
 def test_connection():
     try:
         conn = get_connection()
-        print(f"✅ Connected db")
+        print(f"✅ Connected")
+
         conn.close()
     except Exception as e:
         raise RuntimeError(f"❌ Connection failed: {e}")
