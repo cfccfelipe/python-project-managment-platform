@@ -1,3 +1,5 @@
+image: python:3.12-slim
+
 stages:
   - ci-check
   - build
@@ -19,36 +21,34 @@ services:
       POSTGRES_USER: nobody
       POSTGRES_PASSWORD: secure123
 
-default:
-  image: python:3.12
-  before_script:
-    - pip install poetry
-    - poetry install
-    - echo "📡 DATABASE_URL=$DATABASE_URL"
+before_script:
+  - apt-get update && apt-get install -y postgresql-client
+  - pip install poetry tox
+  - poetry install
 
 ci-check:
   stage: ci-check
   script:
-    - echo "⏳ Waiting for PostgreSQL to be ready..."
+    - echo "⏳ Esperando que la base de datos esté lista..."
     - |
-      for i in {1..30}; do
+      for i in {1..45}; do
         PGPASSWORD=$DB_PASSWORD psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME -c '\q' && break
         echo "⏳ Attempt $i: PostgreSQL not ready yet..."
         sleep 2
       done
-    - echo "🌱 Running seed script..."
+    - echo "🌱 Ejecutando seed script..."
     - poetry run python deployments/compose/postgres-custom/seed.py
-    - echo "🔍 Running lint..."
+    - echo "🔍 Lint..."
     - poetry run tox -e lint
-    - echo "🔎 Running typecheck..."
+    - echo "🔎 Typecheck..."
     - poetry run tox -e typecheck
-    - echo "🧪 Running tests..."
+    - echo "🧪 Tests..."
     - poetry run tox -e test
 
 build:
   stage: build
   script:
-    - echo "📦 Building the package..."
+    - echo "📦 Build..."
     - poetry run tox -e build
   artifacts:
     paths:
