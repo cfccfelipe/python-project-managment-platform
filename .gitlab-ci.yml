@@ -48,11 +48,14 @@ ci-check:
   script:
     - echo "⏳ Waiting for PostgreSQL to be ready..."
     - |
-      for i in {1..30}; do
-        docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER && break
-        echo "⏳ Attempt $i: PostgreSQL not ready yet..."
-        sleep 2
-      done
+      docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE sh -c "
+        apk add --no-cache postgresql-client
+        for i in {1..30}; do
+          pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER && break
+          echo '⏳ Attempt \$i: PostgreSQL not ready yet...'
+          sleep 2
+        done
+      "
     - echo "🔍 Running lint..."
     - docker compose -f $COMPOSE_FILE exec -T $PYTHON_SERVICE tox -e lint
     - echo "🔎 Running typecheck..."
