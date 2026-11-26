@@ -50,3 +50,4 @@ build/
 .pytest_cache/
 .cache/
 .env
+.env
