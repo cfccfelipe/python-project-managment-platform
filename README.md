@@ -58,8 +58,7 @@ projectpulse/
 ## 📦 Installation and Usage
 
 ### 1. Clone the repo
-git clone git@git.epam.com:felipe_cortes/python-q4-2025-project-managment-platform.git
-cd python-q4-2025-project-managment-platform
+git clone https://github.com/cfccfelipe/python-project-managment-platform.git
 
 ## 2. Makefile targets
 
